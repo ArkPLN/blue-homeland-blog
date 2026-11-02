@@ -6,7 +6,7 @@ import type { IAudioMetadata } from 'music-metadata'
 import { buildTrackFromMetadata } from '../../src/features/sonnet/engine/mp3/lyrics'
 import { parseLrc } from '../../src/features/sonnet/engine/mp3/lrc'
 
-const mp3Path = resolve(process.cwd(), 'public/media/qingmingshanghetu')
+const mp3Path = resolve(process.cwd(), 'tests/sonnet/fixtures/qingmingshanghetu.mp3')
 let metadata: IAudioMetadata
 let built: ReturnType<typeof buildTrackFromMetadata>
 

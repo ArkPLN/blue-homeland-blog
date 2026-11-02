@@ -10,7 +10,8 @@ import { AudioEngine } from './engine/player/audio'
 import { formatClock, renderApp } from './markup'
 import { FULL_NOTICE, MIT_LICENSE, copyText } from './license'
 import type { CopyTarget } from './license'
-import { DEFAULT_TRACK_MIME, DEFAULT_TRACK_NAME, DEFAULT_TRACK_PATH, assertMp3 } from './default-track'
+import { DEFAULT_TRACK_NAME, DEFAULT_TRACK_PATH, assertMp3 } from './default-track'
+import defaultTrack from './track.generated.json'
 
 renderApp()
 
@@ -91,6 +92,7 @@ let lastAudioFrame = { power: 0, bass: 0, vocal: 0 }
 let currentFile: File | null = null
 let currentOnsets: number[] = []
 let importedLrc: string | undefined
+let lastTick = 0
 
 let renderer: Renderer
 try {
@@ -247,6 +249,10 @@ function setSeed(next: string): void {
 
 async function togglePlayback(): Promise<void> {
   if (!trackLoaded) return
+  if (!audio.ready) {
+    audioNote.textContent = '音频仍在加载中，画面可以先预览。'
+    return
+  }
   if (playing) {
     await audio.setPlaying(false)
     playing = false
@@ -301,7 +307,21 @@ async function replay(): Promise<void> {
   updateUi(0, true)
 }
 
-function applyTrack(built: ReturnType<typeof buildTrackFromMetadata>): void {
+interface AppliedTrack {
+  title: string
+  artist: string
+  album: string
+  duration: number
+  lines: LyricLine[]
+  program: Program
+  seed: string
+  source: string
+  aligned: number
+  previewTime: number
+  cover?: { url: string } | null
+}
+
+function applyTrack(built: AppliedTrack): void {
   program = built.program
   trackLines = built.lines
   metadata = { title: built.title, artist: built.artist, album: built.album }
@@ -329,13 +349,11 @@ function applyTrack(built: ReturnType<typeof buildTrackFromMetadata>): void {
 
   if (coverUrl) URL.revokeObjectURL(coverUrl)
   coverUrl = null
-  if (built.cover) {
-    const bytes = new Uint8Array(built.cover.data)
-    coverUrl = URL.createObjectURL(new Blob([bytes.buffer], { type: built.cover.format || 'image/jpeg' }))
-    coverImage.src = coverUrl
+  if (built.cover?.url) {
+    coverImage.src = built.cover.url
     coverImage.hidden = false
     trackCover.classList.add('has-image')
-    stageCover.style.backgroundImage = `url("${coverUrl}")`
+    stageCover.style.backgroundImage = `url("${built.cover.url}")`
   } else {
     coverImage.hidden = true
     coverImage.removeAttribute('src')
@@ -357,8 +375,6 @@ async function loadTrack(file: File, label: string, lrc?: string): Promise<void>
   setLoading(true, `正在解析 ${label}…`)
   stageError.hidden = true
   try {
-    // Read the bytes once: both the tag parser and the decoder need them, and a
-    // File read also avoids any network/range requests for the default track.
     const bytes = await file.arrayBuffer()
     assertMp3(bytes)
     const parsed = await parseBlob(file, { duration: true })
@@ -368,14 +384,24 @@ async function loadTrack(file: File, label: string, lrc?: string): Promise<void>
     currentFile = file
     currentOnsets = onsets
     importedLrc = lrc
-    await audio.load(file, bytes)
-    applyTrack(built)
+    await audio.load(file)
+    applyTrack({
+      ...built,
+      cover: built.cover ? { url: objectUrlForCover(built.cover.data, built.cover.format) } : null,
+    })
   } catch (error) {
     loading = false
     setLoading(false)
     updatePlayState()
     showStageError(`无法读取 MP3 / 歌词：${error instanceof Error ? error.message : String(error)}`)
   }
+}
+
+/** Cover art extracted from a user file becomes a temporary blob URL. */
+function objectUrlForCover(data: Uint8Array, format: string): string {
+  const bytes = new Uint8Array(data)
+  coverUrl = URL.createObjectURL(new Blob([bytes.buffer], { type: format || 'image/jpeg' }))
+  return coverUrl
 }
 
 /** Rebuild the program for the current audio using imported LRC or plain lyrics. */
@@ -389,7 +415,10 @@ async function applyLrcText(text: string): Promise<void> {
     const parsed = await parseBlob(currentFile, { duration: true })
     const built = buildTrackFromMetadata(parsed, parsed.format.duration ?? 0, currentOnsets, text)
     importedLrc = text
-    applyTrack(built)
+    applyTrack({
+      ...built,
+      cover: built.cover ? { url: objectUrlForCover(built.cover.data, built.cover.format) } : null,
+    })
   } catch (error) {
     loading = false
     setLoading(false)
@@ -402,34 +431,50 @@ async function applyLyricFile(file: File): Promise<void> {
   await applyLrcText(await file.text())
 }
 
-async function fetchAudioBytes(url: string): Promise<{ buffer: ArrayBuffer; type: string }> {
-  let lastError: unknown
-  for (let attempt = 0; attempt < 5; attempt++) {
-    try {
-      const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      // Some embedded browsers fail while streaming a large Blob response;
-      // buffering explicitly is reliable and this is a local demo asset.
-      const buffer = await response.arrayBuffer()
-      assertMp3(buffer)
-      return { buffer, type: response.headers.get('content-type') ?? DEFAULT_TRACK_MIME }
-    } catch (error) {
-      lastError = error
-      setLoading(true, `正在读取内置 MP3…（第 ${attempt + 1} 次）`)
-      await new Promise((resolve) => window.setTimeout(resolve, 1400))
-    }
-  }
-  throw lastError
-}
-
+/**
+ * Load the built-in demo track.
+ *
+ * The scene is painted from the pre-generated JSON first, so the first frame no
+ * longer waits for the audio. The audio then streams progressively from a plain
+ * URL (no fetch + blob round trip), which also means a slow origin delays sound
+ * rather than the entire visualization.
+ */
 async function loadDefaultTrack(): Promise<void> {
   stageError.hidden = true
+  setLoading(true, '正在载入内置曲目…')
   try {
-    const { buffer } = await fetchAudioBytes(DEFAULT_TRACK_PATH)
-    // The endpoint answers with `application/octet-stream` so download managers
-    // leave it alone; give the File a real audio type for the tag parser.
-    const file = new File([buffer], DEFAULT_TRACK_NAME, { type: DEFAULT_TRACK_MIME })
-    await loadTrack(file, '内置 MP3')
+    const built = defaultTrack
+    const lines = built.lines as LyricLine[]
+    const source = built.source
+    const aligned = built.aligned
+
+    applyTrack({
+      title: built.title,
+      artist: built.artist,
+      album: built.album,
+      duration: built.duration,
+      lines,
+      program: compileProgram(lines, built.seed),
+      seed: built.seed,
+      source,
+      aligned,
+      previewTime: built.previewTime,
+      cover: built.cover ? { url: built.cover } : null,
+    })
+    trackLoaded = false
+    audioNote.textContent = '正在缓冲音频，可以先拖动进度条预览歌词动效…'
+
+    await audio.loadUrl(DEFAULT_TRACK_PATH, DEFAULT_TRACK_NAME)
+    if (!audio.ready || audio.duration <= 0) {
+      throw new Error('音频元数据未能加载')
+    }
+    trackLoaded = true
+    setTrackControls(true)
+    audioNote.textContent = `已读取 ${lines.length} 行歌词（${source}）。${aligned} 行按音频起音对齐到逐字；其余行按词长分配。`
+    audio.seek(currentTime)
+    updatePlayState()
+    renderScene(currentTime)
+    updateUi(currentTime, true)
   } catch (error) {
     loading = false
     setLoading(false)
@@ -554,7 +599,15 @@ else window.addEventListener('load', bootDefault, { once: true })
 
 function animate(now: number): void {
   if (trackLoaded) {
-    currentTime = audio.currentTime
+    // While the audio streams in, keep the timeline on its own clock so the
+    // scene still animates and the progress bar stays interactive.
+    if (audio.ready) {
+      currentTime = audio.currentTime
+    } else {
+      const delta = lastTick === 0 ? 0 : (now - lastTick) / 1000
+      currentTime = Math.min(duration, currentTime + delta)
+    }
+    lastTick = now
     if (playing && audio.paused && !audio.ended) {
       playing = false
       updatePlayState()
