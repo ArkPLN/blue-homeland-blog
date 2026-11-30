@@ -16,6 +16,20 @@ export function cyrb53(str, seed = 0) {
   return 4294967296 * (2097151 & h2) + (h1 >>> 0);
 }
 
+/**
+ * 与 `src/content.config.ts` 的 generateId 保持一致：
+ * 取文件名 → 去 .md → decodeURIComponent → % 替换为 -。
+ */
+export function slugFromFileName(fileName) {
+  let name = fileName.replace(/\.md$/i, '');
+  try {
+    name = decodeURIComponent(name);
+  } catch {
+    // 已是解码形式，保持原样
+  }
+  return name.replace(/%/g, '-');
+}
+
 const MIN_ID = 100000000;
 const MAX_ID = 999999999;
 

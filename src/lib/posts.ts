@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { dateTimestamp } from './post-date';
 
 export type PostSummary = {
   slug: string;
@@ -11,11 +12,6 @@ export type PostSummary = {
 };
 
 type PostEntry = CollectionEntry<'posts'>;
-
-function toTimestamp(dateValue: Date | null): number {
-  if (!dateValue) return 0;
-  return dateValue.getTime();
-}
 
 /**
  * 返回全部文章摘要，按日期降序。
@@ -37,7 +33,7 @@ export async function getAllPosts(): Promise<PostSummary[]> {
         tags: data.tags,
       };
     })
-    .sort((a, b) => toTimestamp(b.date) - toTimestamp(a.date));
+    .sort((a, b) => dateTimestamp(b.date) - dateTimestamp(a.date));
 }
 
 export function groupPostsByCategory(posts: PostSummary[]): Map<string, PostSummary[]> {

@@ -1,7 +1,10 @@
-import { access, mkdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
+import matter from 'gray-matter';
+import { generatePostId, slugFromFileName } from './post-id-hash.mjs';
 
 const POSTS_DIR = path.resolve(process.cwd(), 'posts');
 const INVALID_FILENAME_CHARS = /[<>:"/\\|?*\u0000-\u001F]/g;
@@ -43,11 +46,13 @@ function parseTags(rawTags) {
   return [...new Set(tags)];
 }
 
-function buildMarkdown({ title, date, category, tags }) {
+function buildMarkdown({ id, title, date, category, tags, description }) {
   const tagLines = tags.map((tag) => `  - ${toYamlString(tag)}`).join('\n');
   return `---
+id: ${id}
 title: ${toYamlString(title)}
 date: ${toYamlString(date)}
+description: ${toYamlString(description)}
 categories:
   - ${toYamlString(category)}
 tags:
@@ -56,6 +61,27 @@ ${tagLines}
 
 # ${title}
 `;
+}
+
+async function collectUsedIds() {
+  const used = new Set();
+  let files = [];
+  try {
+    files = await readdir(POSTS_DIR);
+  } catch {
+    return used;
+  }
+  for (const file of files) {
+    if (!file.toLowerCase().endsWith('.md')) continue;
+    try {
+      const raw = await readFile(path.join(POSTS_DIR, file), 'utf8');
+      const id = matter(raw).data.id;
+      if (typeof id === 'number' && Number.isInteger(id) && id > 0) used.add(id);
+    } catch {
+      // 单篇解析失败不阻断新建，仅跳过该文件
+    }
+  }
+  return used;
 }
 
 async function promptRequired(rl, label) {
@@ -120,9 +146,15 @@ async function main() {
     }
 
     const date = formatLocalDate(new Date());
+    const description = await rl.question('请输入描述（可空）: ');
+    const usedIds = await collectUsedIds();
+    const slug = slugFromFileName(`${fileBaseName}.md`);
+    const { id } = generatePostId(slug, usedIds);
     const content = buildMarkdown({
+      id,
       title,
       date,
+      description: description.trim(),
       category,
       tags,
     });
@@ -135,12 +167,18 @@ async function main() {
     stdout.write(`分类: ${category}\n`);
     stdout.write(`标签: ${tags.join(', ')}\n`);
     stdout.write(`日期: ${date}\n`);
+    stdout.write(`id: ${id}\n`);
   } finally {
     rl.close();
   }
 }
 
-main().catch((error) => {
-  console.error('创建文章失败：', error);
-  process.exitCode = 1;
-});
+const isDirectRun = process.argv[1] === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error('创建文章失败：', error);
+    process.exitCode = 1;
+  });
+}
+
+export { buildMarkdown, collectUsedIds, slugFromFileName, generatePostId };

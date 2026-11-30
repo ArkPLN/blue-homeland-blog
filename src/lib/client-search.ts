@@ -1,4 +1,5 @@
 import type { SearchDocument, SearchIndexPayload } from './search';
+import { dateTimestamp } from './post-date';
 
 export type SearchResultItem = {
   id: string;
@@ -69,11 +70,7 @@ function normalizeSearchIds(input: unknown): string[] {
 }
 
 function compareByDateDesc(a: SearchDocument, b: SearchDocument): number {
-  const aTime = a.date ? Date.parse(a.date) : 0;
-  const bTime = b.date ? Date.parse(b.date) : 0;
-  const safeATime = Number.isNaN(aTime) ? 0 : aTime;
-  const safeBTime = Number.isNaN(bTime) ? 0 : bTime;
-  return safeBTime - safeATime;
+  return dateTimestamp(b.date) - dateTimestamp(a.date);
 }
 
 function trimExcerpt(value: string, maxLength: number): string {

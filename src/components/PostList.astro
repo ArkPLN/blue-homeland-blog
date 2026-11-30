@@ -1,6 +1,7 @@
 ---
 import type { PostSummary } from '../lib/posts';
 import { postUrl } from '../lib/post-lookup';
+import { formatPostDate } from '../lib/post-date';
 
 interface Props {
   title: string;
@@ -9,14 +10,6 @@ interface Props {
 }
 
 const { title, posts, emptyText = '暂无文章。' } = Astro.props;
-
-function formatDate(value: Date) {
-  return new Intl.DateTimeFormat('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(value);
-}
 ---
 
 <article class="surface-panel p-5 sm:p-6">
@@ -32,7 +25,7 @@ function formatDate(value: Date) {
             class="surface-card interactive-card block p-4"
           >
             <h3 class="card-title break-words text-base font-semibold">{post.title}</h3>
-            <p class="card-meta mt-1 text-xs">{formatDate(post.date)}</p>
+            <p class="card-meta mt-1 text-xs">{formatPostDate(post.date)}</p>
             {post.description ? <p class="card-copy mt-2 break-words text-sm">{post.description}</p> : null}
           </a>
         ))}

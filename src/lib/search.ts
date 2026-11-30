@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { sanitizeMarkdownForSearch } from './search-text';
 import type { PostSummary } from './posts';
 
 export type SearchDocument = {
@@ -17,36 +18,8 @@ export type SearchIndexPayload = {
   items: SearchDocument[];
 };
 
-function stripFrontmatter(markdown: string): string {
-  return markdown.replace(/^---[\s\S]*?---\s*/m, '');
-}
-
-function stripCodeBlocks(markdown: string): string {
-  return markdown
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/~~~[\s\S]*?~~~/g, ' ')
-    .replace(/`[^`]*`/g, ' ');
-}
-
-function stripMarkdownSyntax(markdown: string): string {
-  return markdown
-    .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/^\s{0,3}#{1,6}\s*/gm, '')
-    .replace(/^\s{0,3}>\s?/gm, '')
-    .replace(/^\s*[-*+]\s+/gm, '')
-    .replace(/^\s*\d+\.\s+/gm, '')
-    .replace(/[*_~|]/g, ' ');
-}
-
-export function sanitizeMarkdownForSearch(markdown: string): string {
-  return stripMarkdownSyntax(stripCodeBlocks(stripFrontmatter(markdown)))
-    .replace(/\r/g, ' ')
-    .replace(/\n+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+// 文本清洗实现位于 ./search-text（无框架依赖，可被 vitest 直接导入测试）
+export { sanitizeMarkdownForSearch } from './search-text';
 
 // 供 PostSummary 来源类型复用（避免循环依赖，类型引用）
 export type { PostSummary };
@@ -62,7 +35,7 @@ export async function getSearchDocuments(): Promise<SearchDocument[]> {
     const slug = entry.id;
     const title = String(data.title ?? slug);
     const description = data.description ? String(data.description) : null;
-    const date = data.date ? String(data.date) : null;
+    const date = data.date ? data.date.toISOString() : null;
     const body = entry.body ?? '';
 
     return {

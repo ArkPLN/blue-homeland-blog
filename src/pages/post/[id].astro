@@ -2,17 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import ArticleView from '../../components/ArticleView.astro';
 import { getAllPosts, groupPostsByCategory, groupPostsByTag } from '../../lib/posts';
-
-function formatDate(value: Date): string {
-  return new Intl.DateTimeFormat('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(value);
-}
+import { formatPostDate } from '../../lib/post-date';
 
 export async function getStaticPaths() {
   const entries = await getCollection('posts');
@@ -39,7 +29,7 @@ const categoryEntries = [...categories.entries()];
 const tagEntries = [...tags.entries()];
 
 const updatedField = data.updated ?? data.date;
-const updatedTime = formatDate(updatedField);
+const updatedTime = formatPostDate(updatedField);
 
 // remarkReadingTime 插件在 Content Collections render() 下可读取到
 const totalWords = remarkPluginFrontmatter.totalWords ?? 0;

@@ -1,15 +1,12 @@
 import type { CollectionEntry } from 'astro:content';
 
-function stripFrontmatter(markdown: string): string {
-  return markdown.replace(/^---[\s\S]*?---\s*/m, '');
-}
-
 export function formatPostMarkdown(entry: CollectionEntry<'posts'>): string {
   const data = entry.data;
   const title = String(data.title ?? entry.id);
   const description = data.description ? String(data.description) : null;
   const date = data.date ? String(data.date) : null;
-  const body = stripFrontmatter(entry.body ?? '');
+  // entry.body 入库时已剥离 frontmatter，直接拼接正文原样
+  const body = (entry.body ?? '').trim();
 
   const parts = [`# ${title}`];
   if (description) parts.push(`> ${description}`);

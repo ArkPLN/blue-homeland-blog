@@ -3,6 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'node:url';
 import { postHtmlUrl, postMarkdownUrl } from '../lib/post-markdown';
+import { dateTimestamp } from '../lib/post-date';
 
 type SearchIndexItem = {
   slug: string;
@@ -14,12 +15,6 @@ type SearchIndexItem = {
 type SearchIndexPayload = {
   items: SearchIndexItem[];
 };
-
-function toTimestamp(dateValue: string | null): number {
-  if (!dateValue) return 0;
-  const timestamp = Date.parse(dateValue);
-  return Number.isNaN(timestamp) ? 0 : timestamp;
-}
 
 export function buildPostIndexLines(posts: SearchIndexItem[], site: string): string {
   return posts
@@ -36,7 +31,19 @@ export function injectPostIndex(content: string, postsSection: string): string {
   const postsBlock = `## Posts\n\n${postsSection}`;
 
   if (content.includes('## Posts')) {
-    return content.replace(/## Posts\n\n[\s\S]*?(?=\n## )/, `${postsBlock}\n`);
+    const lines = content.split('\n');
+    const start = lines.findIndex((line) => line === '## Posts');
+    if (start === -1 || lines[start + 1] !== '') return content;
+    let end = lines.length;
+    for (let i = start + 1; i < lines.length; i++) {
+      if (/^## /.test(lines[i])) {
+        end = i;
+        break;
+      }
+    }
+    // 无后继二级标题时与原正则语义一致：不匹配则原文返回
+    if (end === lines.length) return content;
+    return [...lines.slice(0, start), ...postsBlock.split('\n'), '', ...lines.slice(end)].join('\n');
   }
 
   const notesMarker = '## Notes';
@@ -66,7 +73,7 @@ export function llmsPostIndex(): AstroIntegration {
           await fs.readFile(searchIndexPath, 'utf-8'),
         ) as SearchIndexPayload;
         const posts = [...payload.items].sort(
-          (a, b) => toTimestamp(b.date) - toTimestamp(a.date),
+          (a, b) => dateTimestamp(b.date) - dateTimestamp(a.date),
         );
         const postsSection = buildPostIndexLines(posts, site);
         const existing = await fs.readFile(llmsPath, 'utf-8');

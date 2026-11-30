@@ -25,4 +25,28 @@ describe('formatPostMarkdown', () => {
     const output = formatPostMarkdown(entry);
     expect(output).toBe('# 只有标题\n\n正文内容。');
   });
+
+  it('含行首分隔线的正文不受损（含火焰图分析一节）', () => {
+    const body = [
+      '# 卡顿排查实录',
+      '',
+      '## 背景',
+      '正文开始。',
+      '',
+      '---',
+      '',
+      '## 2. 火焰图分析',
+      '从 flamegraph 看，问题不是单点慢。',
+      '',
+      '---',
+      '',
+      '## 3. 堆栈排查',
+      '后续结论。',
+    ].join('\n');
+    const output = formatPostMarkdown(
+      fakeEntry({ title: '卡顿排查实录' }, body),
+    );
+    expect(output).toContain('## 2. 火焰图分析');
+    expect(output).toContain('从 flamegraph 看');
+  });
 });

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { buildPostIndexLines, injectPostIndex } from '../src/integrations/llms-post-index';
 
 describe('injectPostIndex', () => {
-  it('含 Posts 块时替换该块', () => {
+  it('含 Posts 块时替换该块（与旧正则逐字节一致）', () => {
     const content = '# 站点\n\n## Posts\n\n- 旧索引\n\n## Notes\n\n备注\n';
     const updated = injectPostIndex(content, '- [新](https://example.com/a.md): 摘要');
-    expect(updated).toContain('## Posts\n\n- [新](https://example.com/a.md): 摘要');
-    expect(updated).not.toContain('旧索引');
-    expect(updated).toContain('## Notes');
+    expect(updated).toBe(
+      '# 站点\n\n## Posts\n\n- [新](https://example.com/a.md): 摘要\n\n## Notes\n\n备注\n',
+    );
   });
 
   it('无 Posts 但有 Notes 时插入到 Notes 之前', () => {

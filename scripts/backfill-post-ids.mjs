@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
-import { generatePostId } from './post-id-hash.mjs';
+import { generatePostId, slugFromFileName } from './post-id-hash.mjs';
 
 const POSTS_DIR = path.resolve(process.cwd(), 'posts');
 
@@ -21,18 +21,8 @@ function parseArgs(argv) {
 }
 
 /**
- * 与 `src/content.config.ts` 的 generateId 保持一致：
- * 取文件名 → 去 .md → decodeURIComponent → % 替换为 -。
+ * 与 `src/content.config.ts` 的 generateId 保持一致，见 post-id-hash.mjs。
  */
-function slugFromFileName(fileName) {
-  let name = fileName.replace(/\.md$/i, '');
-  try {
-    name = decodeURIComponent(name);
-  } catch {
-    // 已是解码形式，保持原样
-  }
-  return name.replace(/%/g, '-');
-}
 
 function toPositiveInt(value) {
   if (typeof value === 'number' && Number.isInteger(value) && value > 0) return value;

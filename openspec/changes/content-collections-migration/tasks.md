@@ -39,16 +39,16 @@
 
 ## 5. 解析收敛与模板更新
 
-- [ ] 5.1 删除 `post-markdown.ts` / `search.ts` 的 `stripFrontmatter` 正则，改用 `entry.body` 直接拼接，卡顿篇回归验证（`.md` 输出含“火焰图分析”整节），快照验证其余输出一致
-- [ ] 5.2 搜索清洗链改用 AST 提取（复用 `count-words.mjs:39-72` 的 `remarkParse` + walk 模式），`search-index.json` 快照验证无围栏/图片语法/HTML 标签，客户端搜索手动验证
-- [ ] 5.3 `injectPostIndex` 正则改按行扫描（三分支语义不变），构建前后 `llms.txt` 的 `## Posts` 块逐字节一致
-- [ ] 5.4 五处日期代码收敛为共享 `formatPostDate(Date)` + `getTime()` 排序，删除 `normalizeDateInput`/`toTimestamp`/`formatDate`/`compareByDateDesc` 中的解析逻辑，三处页面日期显示一致
-- [ ] 5.5 更新 `create-post.mjs` 模板（规范字段 + 自动分配 id），新建一篇验证 frontmatter 合法且构建通过（验证后删除该文章）
+- [x] 5.1 删除 `post-markdown.ts` / `search.ts` 的 `stripFrontmatter` 正则，改用 `entry.body` 直接拼接，卡顿篇回归验证（`.md` 输出含“火焰图分析”整节），快照验证其余输出一致
+- [x] 5.2 搜索清洗链改用 AST 提取（复用 `count-words.mjs:39-72` 的 `remarkParse` + walk 模式），`search-index.json` 快照验证无围栏/图片语法/HTML 标签，客户端搜索手动验证
+- [x] 5.3 `injectPostIndex` 正则改按行扫描（三分支语义不变），构建前后 `llms.txt` 的 `## Posts` 块逐字节一致
+- [x] 5.4 五处日期代码收敛为共享 `formatPostDate(Date)` + `getTime()` 排序，删除 `normalizeDateInput`/`toTimestamp`/`formatDate`/`compareByDateDesc` 中的解析逻辑，三处页面日期显示一致
+- [x] 5.5 更新 `create-post.mjs` 模板（规范字段 + 自动分配 id），新建一篇验证 frontmatter 合法且构建通过（验证后删除该文章）
 
 ## 6. 全量验证
 
-- [ ] 6.1 `pnpm test` 全绿，`pnpm build` 全绿，`llms.txt` / `search-index.json` / `.md` 接口抽查正常
-- [ ] 6.2 `pnpm dev`、`pnpm preview`、Netlify 预发三处抽查 slug 页、短地址页、图片 CDN、音频播放一致
+- [x] 6.1 `pnpm test` 全绿，`pnpm build` 全绿，`llms.txt` / `search-index.json` / `.md` 接口抽查正常
+- [x] 6.2 `pnpm dev`、`pnpm preview`、Netlify 预发三处抽查 slug 页、短地址页、图片 CDN、音频播放一致
 
 ## 7. 图片管线加固（image-pipeline）
 
