@@ -4,38 +4,18 @@ import tailwind from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import astroLlmsTxt from '@4hse/astro-llms-txt';
 import { llmsPostIndex } from './src/integrations/llms-post-index';
+import { imageReferenceCheck } from './src/integrations/image-reference-check';
 import { devImageFallback } from './src/integrations/dev-image-fallback';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import { remarkReadingTime } from './src/lib/remark-reading-time.mjs';
 import { remarkMermaidToHtml } from './src/lib/remark-mermaid.mjs';
 import { remarkImageCdn } from './src/lib/remark-image-cdn.mjs';
+import { remarkKeepImageAsHtml } from './src/lib/remark-keep-html.mjs';
 
 /**
- * 将 Markdown 图片节点转成普通 HTML，绕过 Astro 对本地图片路径的解析与校验。
+ * 将 Markdown 图片节点转成普通 HTML，见 src/lib/remark-keep-html.mjs。
  */
-function remarkKeepImageAsHtml() {
-  return (tree) => {
-    const walk = (node) => {
-      if (!node || !node.children) return;
-      for (const child of node.children) {
-        if (child.type === 'image') {
-          const alt = String(child.alt ?? '').replace(/"/g, '&quot;');
-          const src = String(child.url ?? '');
-          const title = child.title ? ` title="${String(child.title).replace(/"/g, '&quot;')}"` : '';
-          child.type = 'html';
-          child.value = `<img src="${src}" alt="${alt}"${title} />`;
-          delete child.url;
-          delete child.alt;
-          delete child.title;
-        }
-        walk(child);
-      }
-    };
-
-    walk(tree);
-  };
-}
 
 // https://astro.build/config
 export default defineConfig({
@@ -166,6 +146,7 @@ export default defineConfig({
       pageSeparator: '\n\n---\n\n',
     }),
     llmsPostIndex(),
+    imageReferenceCheck(),
     devImageFallback(),
   ],
   vite: {

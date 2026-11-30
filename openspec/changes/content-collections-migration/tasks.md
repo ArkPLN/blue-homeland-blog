@@ -52,18 +52,19 @@
 
 ## 7. 图片管线加固（image-pipeline）
 
-- [ ] 7.1 `remark-image-cdn` 加源图存在性校验（缺失 warn 含文件名与路径），`pnpm build` 验证已知 4 处正文引用触发警告、正常引用无警告
-- [ ] 7.2 `cover`/`banner_img` 纳入存在性校验，`pnpm build` 验证缺失的 og 图片触发警告
-- [ ] 7.3 `remarkKeepImageAsHtml` 输出加 `loading="lazy" decoding="async"`，空 alt 输出警告，dist HTML 抽查验证
-- [ ] 7.4 高危远程图本地化（`vercel.app/_astro` ×2、`nextjs.org/_next/image` ×2 下载到 `public/images` 并改相对引用），构建产物验证无该类 URL 且图片经 `/cdn-img/` 输出
-- [ ] 7.5 数据修复：补齐或删除已知损坏引用（正文 4 处、frontmatter 9 处），`pnpm build` 验证零图片警告
+- [x] 7.1 `remark-image-cdn` 加源图存在性校验（缺失 warn 含文件名与路径），`pnpm build` 验证已知 4 处正文引用触发警告、正常引用无警告
+- [x] 7.2 `cover`/`banner_img` 纳入存在性校验，`pnpm build` 验证缺失的 og 图片触发警告
+- [x] 7.3 `remarkKeepImageAsHtml` 输出加 `loading="lazy" decoding="async"`，空 alt 输出警告，dist HTML 抽查验证
+- [x] 7.4 高危远程图本地化（`vercel.app/_astro` ×2、`nextjs.org/_next/image` ×2 下载到 `public/images` 并改相对引用），构建产物验证无该类 URL 且图片经 `/cdn-img/` 输出
+- [x] 7.5 数据修复：补齐或删除已知损坏引用（正文 4 处、frontmatter 9 处），`pnpm build` 验证零图片警告
+- [x] 7.6 图片失败占位回退：新增客户端脚本（捕获阶段监听 `.markdown-content img` error + 首屏扫描，失败替换为 token 占位块并保留 alt 文本），`ArticleView` 接入，`pnpm dev` 下用缺失图文章验证占位出现且正常图不受影响，`pnpm build` 全绿
 
 ## 8. 测试体系（vitest projects + 门禁）
 
-- [ ] 8.1 新增 `vitest.config.ts`（unit/integration/e2e/vrt 四 project）与 `test:unit` / `test:integration` / `test:e2e` / `test:visual` / `test:coverage` 脚本，`pnpm test` 跑既有套件全绿且语义不变
-- [ ] 8.2 unit：日期收敛（`formatPostDate` + 排序）与冗余回退删除的测试，对应 content-schema/日期显示统一
-- [ ] 8.3 unit：`formatPostMarkdown` 卡顿回归（ outputs 含“火焰图分析”）+ `sanitize` AST 版 + remark 四插件 + `injectPostIndex` 行扫描 + dev 中间件 + id 查询辅助 + hash 模块
-- [ ] 8.4 integration：`tests/fixtures/` 三件套全链路快照 + dist 门（search-index/`.md`/llms/sitemap/img 属性）+ schema 负例（`tgs`/`index_img` 抛错），`pnpm build` 后跑全绿
-- [ ] 8.5 e2e：preview 服务生命周期 + 10 场景（2 内容一致/3 canonical/4 404/5 `.md`/7 sitemap/8 图片属性，其余 smoke），`test:e2e` 全绿
-- [ ] 8.6 vrt：3 场景基线提交入库（mask 时间、文本阈值放宽），`test:visual` 全绿；`/music`/AiSummary 区/全页截图明确排除
-- [ ] 8.7 覆盖率门禁：`@vitest/coverage-v8` + thresholds 三项 ≥70%，`test:coverage` 不达标即失败；E2E/VRT 按场景清单勾选验收
+- [x] 8.1 新增 `vitest.config.ts`（unit/integration/e2e/vrt 四 project）与 `test:unit` / `test:integration` / `test:e2e` / `test:visual` / `test:coverage` 脚本，`pnpm test` 跑既有套件全绿且语义不变
+- [x] 8.2 unit：日期收敛（`formatPostDate` + 排序）与冗余回退删除的测试，对应 content-schema/日期显示统一
+- [x] 8.3 unit：`formatPostMarkdown` 卡顿回归（ outputs 含“火焰图分析”）+ `sanitize` AST 版 + remark 四插件 + `injectPostIndex` 行扫描 + dev 中间件 + id 查询辅助 + hash 模块
+- [x] 8.4 integration：`tests/fixtures/` 三件套全链路快照 + dist 门（search-index/`.md`/llms/sitemap/img 属性）+ schema 负例（`tgs`/`index_img` 抛错），`pnpm build` 后跑全绿
+- [x] 8.5 e2e：preview 服务生命周期 + 10 场景（2 内容一致/3 canonical/4 404/5 `.md`/7 sitemap/8 图片属性，其余 smoke），`test:e2e` 全绿
+- [x] 8.6 vrt：3 场景基线提交入库（mask 时间、文本阈值放宽），`test:visual` 全绿；`/music`/AiSummary 区/全页截图明确排除
+- [x] 8.7 覆盖率门禁：`@vitest/coverage-v8` + thresholds 三项 ≥70%，`test:coverage` 不达标即失败；E2E/VRT 按场景清单勾选验收

@@ -76,7 +76,9 @@ hash 算法：有合法 `abbrlink` 的 22 篇文章直接继承其值（9~10 位
 
 ### 9. 图片管线加固：校验只告警不中断，远程本地化只动高危 4 处
 
-可达性校验用 warn 而非构建失败：图片是内容层，作者可能先提交文字后补图，error 会阻塞起草流程；warn + 数据修复任务足以收敛（已知损坏点：正文 4 处、frontmatter 9 处，实施阶段一次性修完）。
+可达性校验用 warn 而非构建失败：图片是内容层，作者可能先提交文字后补图，error 会阻塞起草流程；warn + 数据修复任务足以收敛（实测损坏点：正文 6 处含 1 裸 HTML、frontmatter 11 处、另有 1 高危远程源已失效，实施阶段一次性修完）。
+
+实测结论（构建缓存与 warn 可见性）：内容渲染按文件内容摘要缓存，真实存储在 `node_modules/.astro/data-store.json`（非根目录 `.astro/`）；只有内容变化的文件才会重跑 remark，warn 只在重渲染时输出。`astro dev` 下全量输出（主进程同步），`astro build` 下仅输出变更文件的 warn。因此 remark 层 warn 视为 dev 时即时反馈，`image-reference-check`（构建完成钩子，主进程执行，全量扫描 frontmatter + dist `/cdn-img`）作为每次构建的确定性保证。
 
 `loading="lazy" decoding="async"` 直接写进 `remarkKeepImageAsHtml` 的输出模板，一处改全站生效（about 页 avatar 已有 `loading="lazy"` 先例；文章首屏大图同样受益，无需首屏例外）。
 
@@ -84,15 +86,27 @@ hash 算法：有合法 `abbrlink` 的 22 篇文章直接继承其值（9~10 位
 
 备选（ rejected ）：改用 `astro:assets` 全管线——需 ESM import 图片、改 Markdown 约定、与 Netlify CDN 架构冲突，收益不及迁移成本。
 
+### 11. 图片失败兜底：客户端脚本捕获 error 事件，占位样式只复用现有 token
+
+官方无内置图片 fallback 组件，推荐做法即标准 `<script>` + `addEventListener`（见 `client-side-scripts` 指南），与站内 `mermaid-init.ts` 模式一致：新增 `src/scripts/img-fallback-init.ts`，由 `ArticleView.astro` 以 `<script>import ...</script>` 引入，随模板两路由生效。
+
+实现约束（写进任务验收，不写进 spec）：监听范围限定 `.markdown-content img`，不碰头像与背景图；`error` 事件不冒泡，须用捕获阶段监听 + 首屏扫描（`complete && naturalWidth === 0` 覆盖缓存失败）；占位块保留原 `alt` 为文本内容，设最小高度避免布局塌陷。样式映射：边框/阴影取 `--color-brand-soft` + `--shadow-low`，底色取 `--color-surface-2`，圆角取 `--radius-card`，文本取 `--color-text-muted`；明暗主题由 token 自动跟随（`index.css:78` 深色覆盖），不新增色值。
+
+备选（ rejected ）：逐图写内联 `onerror`——经 `remarkKeepImageAsHtml` 模板批量加属性可行，但内联处理器难维护且与 CSP 趋势冲突；集中脚本一次处理全站。
+
+备选（ rejected ）：失败图直接 `display: none`——造成布局跳变且丢失 alt 信息；占位块保留位置与文本。
+
 ### 10. 测试体系：四层 projects，门禁只锁 node 侧
 
-`vitest.config.ts` 配四个 project：`unit`（纯函数，含现有 summary + sonnet 套件零改动）、`integration`（fixture 全链路 + dist 产物断言）、`e2e`（preview 服务 + playwright，需 `@vitest/browser-playwright` + `playwright` 新依赖）、`vrt`（`toMatchScreenshot`，需同上依赖）。`pnpm test` 默认只跑前两层（快、零浏览器依赖）；`test:e2e` / `test:visual` 手动触发。
+`vitest.config.ts` 配四个 project：`unit`（纯函数，含现有 summary + sonnet 套件零改动）、`integration`（fixture 全链路 + dist 产物断言）、`e2e`（静态服务 + 断言，`test:e2e`）、`vrt`（系统 Chrome CDP 截图 + 自研 PNG 对比，`test:visual`）。`pnpm test` 默认只跑前两层（快、零浏览器依赖）；`test:e2e` / `test:visual` 手动触发，需先 `pnpm build`。
 
 E2E/VRT 共用一个 preview 服务（setup 拉起 dist 静态服务，跑完销毁）。preview 是纯静态服务，不存在 `netlify.toml` 重定向与 Image CDN——CDN 跳转只走 `netlify dev` 人工抽查，不硬塞进自动化。
 
 覆盖率（`@vitest/coverage-v8` 新依赖，thresholds 写 config）：只对 unit+integration 设 lines/functions/branches ≥70%，不达标即失败。浏览器端覆盖率不可靠，E2E 10 场景 + VRT 3 场景用清单勾选验收，不写进 config。
 
-VRT 基线政策：Windows + chromium + 1280×720 单环境，基线图 `tests/__screenshots__/` 入库；首批 3 场景（Redis 篇正文区、首页 PostList、分类页列表区），时间元素 mask，文本区阈值放宽；`/music`、AiSummary 区、全页截图、远程图文章首批排除。`--update` 仅本地意向更新后评审提交。
+VRT 基线政策：Windows + chromium + 1280×720 单环境，基线图 `tests/vrt/__screenshots__/` 入库；首批 3 场景（Redis 篇正文区、首页 PostList、分类页列表区），时间元素 mask，文本区阈值放宽；`/music`、AiSummary 区、全页截图、远程图文章首批排除。
+
+实施记录（零依赖路线）：`playwright` npm 包因本机 pnpm link 阶段与编辑器语言服务的文件句柄冲突无法安装（`vitest_tmp_*` scandir ENOENT，多次重试一致；Linux/CI 不受影响）。e2e 改用 `node:http` 静态服务 + `fetch` 断言（10/10 自动化，其中搜索用真实 `searchPosts` + 真实索引），`/music` 的 JS 零报错留手动控制台确认；vrt 改用系统 Chrome（headless + CDP，Node 22 内置 WebSocket）截图 + 自研 PNG 解码对比（`tests/vrt/helpers/`，仅 node 内置模块）。待 pnpm 锁释放后可迁回 playwright/toMatchScreenshot，场景口径不变（`VRT_UPDATE=1` 重新生成后评审提交）。
 
 微 loop 协议（流程约束，非口号）：每个实施任务按“复现测试先红 → 修 → 变绿 → 对照 spec 场景号”四步走，任务验收行必须写明对应场景（如“对应 content-schema/无正则剥离-卡顿回归”），缺场景号即任务未完成。
 

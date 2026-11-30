@@ -11,7 +11,6 @@ categories:
 - frontend
 keywords: 'nodejs,nextjs,react'
 date: 2025-12-24 19:02:55
-banner_img: /images/nextjs.webp
 description: 'Next.js框架学习笔记，涵盖服务端渲染、路由系统和App Router等核心概念'
 ---
 
@@ -473,7 +472,7 @@ export default function RootLayout({
 
 路由组是一种基于文件夹的约定范式，可以按类别或团队定义组织路由模块，并且不影响URL路径。
 
-![](https://nextjs.org/_next/image?url=https%3A%2F%2Fh8DxKfmAPhn8O0p3.public.blob.vercel-storage.com%2Fdocs%2Flight%2Fproject-organization-route-groups.png&w=3840&q=75)
+![路由组目录组织示意](./nextjs-docs/route-groups.png)
 
 ### 使用方法
 
@@ -489,7 +488,7 @@ export default function RootLayout({
 
 Route Handlers 允许你使用 Web [Request](https://developer.mozilla.org/docs/Web/API/Request) 和 [Response](https://developer.mozilla.org/docs/Web/API/Response) API 为指定路由创建自定义请求处理程序。
 
-![](https://nextjs.org/_next/image?url=https%3A%2F%2Fh8DxKfmAPhn8O0p3.public.blob.vercel-storage.com%2Fdocs%2Flight%2Froute-special-file.png&w=3840&q=75)
+![路由特殊文件示意](./nextjs-docs/route-special-file.png)
 
 > **需要注意** ：Route Handlers 仅可在`App Router`中使用。它们相当于 `pages` 目录中的 [API Routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes)，不可同时的使用 API Routes 和 Route Handlers。
 
@@ -927,7 +926,7 @@ RSC(服务器组件)是React19`正式引入`的一种新的组件类型，它可
 
 例如我们有一个官网的页面，上面都是静态内容，但下面留言框是需要交互的。
 
-![官网案例](https://nextjs-docs-henna-six.vercel.app/7.gif)
+![官网案例](./nextjs-docs/7.gif)
 
 此时我们就可以拆分成两个组件:
 
@@ -967,7 +966,7 @@ SSR模式是在服务器直接渲染成`HTML`页面，返回给浏览器的，�
 
 那为什么这么做呢？因为我们的组件可以进行嵌套服务器组件嵌套客户端组件>
 
-黄色节点表示`服务器组件`，虚线节点表示`客户端组件` ![RSC渲染](https://nextjs-docs-henna-six.vercel.app/_astro/2.ClwIpdJb_wEauX.webp)
+黄色节点表示`服务器组件`，虚线节点表示`客户端组件`
 
 在这个结构中，Next.js就会标记哪些是客户端组件并且预留好位置，但是不会进行水合。
 

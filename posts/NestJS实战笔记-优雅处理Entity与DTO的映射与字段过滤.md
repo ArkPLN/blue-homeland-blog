@@ -8,7 +8,6 @@ tags:
   - fullstack
 categories:
   - backend
-banner_img: /images/nest-logo.png
 description: 使用TypeORM配合Nest.js开发，维护实体与DTO数据的正确处理
 date: 2026-02-08 17:40:24
 ---

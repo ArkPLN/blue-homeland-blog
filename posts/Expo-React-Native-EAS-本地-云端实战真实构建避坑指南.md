@@ -9,7 +9,6 @@ tags:
   - cross-platform
 categories:
   - mobile
-banner_img: /images/rn.webp
 date: 2026-01-30 16:40:33
 description:
 ---

@@ -474,6 +474,23 @@ body {
 .markdown-content td { border: 1px solid var(--border-strong); padding: 0.6rem 0.8rem; text-align: left; }
 .markdown-content th { background: var(--color-surface-3); color: var(--color-text-primary); font-weight: 650; }
 
+/* 图片加载失败占位块：仅复用现有 color token，明暗主题自动跟随。 */
+.markdown-content .img-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 8rem;
+  margin: 1rem 0;
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-focus);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-low);
+}
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 

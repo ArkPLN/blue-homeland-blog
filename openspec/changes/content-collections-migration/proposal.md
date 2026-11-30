@@ -11,7 +11,7 @@
 - 新增一次性 Node 脚本：扫描 `posts/*.md`，用成熟 YAML 库读写 frontmatter，为缺失 `id` 的文章按稳定输入生成唯一数字 hash 并回填，保证幂等与全量唯一校验。
 - 新增 `/post/{id}/` 预渲染路由：与现有 `/posts/{slug}/` 并存，共用同一文章模板与查询辅助；规范地址仍为 slug 页，id 页输出指向 slug 页的 `rel="canonical"`，sitemap 只收录 slug 地址。
 - 图片地址统一走 `/cdn-img`：Markdown 本地图片不再按环境变量切换前缀，构建产物恒为 `/cdn-img/...`；本机 `astro dev` 由开发期中间件把 `/cdn-img/*` 回退到本地源图，`netlify dev` 与线上走真实 Image CDN。
-- 图片管线加固：构建期校验本地图片与 frontmatter 图片可达性（缺失警告不断构建）、裸 `<img>` 统一加 `loading="lazy" decoding="async"`、空 alt 警告、高危远程引用本地化。
+- 图片管线加固：构建期校验本地图片与 frontmatter 图片可达性（缺失警告不断构建）、裸 `<img>` 统一加 `loading="lazy" decoding="async"`、空 alt 警告、高危远程引用本地化；浏览器内加载失败的图片自动回退为占位块（复用现有 color token，明暗主题跟随）。
 - 保持现有行为不变：remark 插件顺序与 CDN 闭包开关、`llms.txt` 注入、`search-index.json`、`summary` 摘要函数、`/posts/{slug}.md` 文本接口、Netlify 重定向与 headers 全部不受影响。
 
 ## Capabilities
@@ -22,7 +22,7 @@
 - `post-id-backfill`：一次性 frontmatter id 回填脚本的行为契约（解析库选择、hash 算法与长度、幂等性、唯一性校验）。
 - `post-id-routing`：`/post/{id}/` 路由的行为契约（预渲染、id→文章解析、canonical、sitemap 排除、与 slug 路由并存）。
 - `image-cdn-dev-fallback`：图片地址统一 `/cdn-img` 输出与开发期本地回退的行为契约（构建无环境分支、dev 回退、netlify dev/线上走真实 CDN、preview 限制声明）。
-- `image-pipeline`：图片构建管线加固的行为契约（本地与 frontmatter 图片可达性校验、`img` 输出增强、空 alt 告警、高危远程引用本地化）。
+- `image-pipeline`：图片构建管线加固的行为契约（本地与 frontmatter 图片可达性校验、`img` 输出增强、空 alt 告警、高危远程引用本地化、浏览器内加载失败占位回退）。
 
 ### Modified Capabilities
 

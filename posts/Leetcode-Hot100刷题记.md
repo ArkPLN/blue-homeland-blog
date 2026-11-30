@@ -10,7 +10,6 @@ categories:
   - cs
 description: 力扣Hot100刷题记录，沉淀学习算法思想和编码能力。
 date: 2026-01-28 10:05:56
-banner_img: /images/coding.webp
 ---
 
 # Leetcode Hot100刷题记
@@ -1189,10 +1188,6 @@ var removeNthFromEnd = function (head, n) {
 3. `node1`指向`node3`
 
 此时完成了`node1`和`node2`链表节点的交换，拓展后，对于下一轮交换，原本的`node0`更新为`node1`，原本的`node1`更新为`node3`。
-
-![](./images/hot100/24.png)
-
-
 
 ```js
 /**

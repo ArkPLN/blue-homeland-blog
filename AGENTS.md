@@ -6,7 +6,7 @@ Single static blog (Astro 6 + Tailwind 4). Package manager is `pnpm@10.32.1` onl
 
 - `pnpm dev` — local server at `localhost:4321`
 - `pnpm build` / `pnpm preview` — build to `dist/`, preview it
-- `pnpm test` — `vitest run` (summary + `tests/sonnet/`)
+- `pnpm test` — unit + integration（`vitest run --project unit --project integration`）；`pnpm test:e2e` / `pnpm test:visual` 另起静态服务 + 系统 Chrome，需先 `pnpm build`；`pnpm test:coverage` 设三项 ≥70% 门禁
 - `pnpm post` — interactive new post scaffolding (`scripts/create-post.mjs`)
 - `pnpm count` — word-count report (`scripts/count-words.mjs`)
 - `node scripts/build-sonnet-track.mjs` — regenerates Sonnet demo data; requires `ffmpeg` on PATH

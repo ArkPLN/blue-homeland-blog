@@ -8,7 +8,6 @@ tags:
 - hooks
 - components
 - state-management
-banner_img: /images/React.webp
 date: 2025-02-06 15:59:34
 keywords: react,frontend,web
 description: 'React框架学习笔记，涵盖组件、Hooks和状态管理等核心概念'

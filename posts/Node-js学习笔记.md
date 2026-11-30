@@ -135,8 +135,6 @@ CI/CD 反代 单元测试等都可以使用Node.js.
 
 详细见:<a href="https://juejin.cn/post/7261119531891490877">Npm install原理</a>
 
-![](./Node-js学习笔记/npm-install流程.webp "流程图")
-
 注意:
 
 1. 如果项目中package.json与package-lock.json的依赖和版本不一致,则拉取package.json的依赖为准,并覆盖package-lock.json
@@ -567,8 +565,6 @@ Node.js核心API都采用异步事件驱动架构,通过有效的方法监听事
 ### 事件模型
 
 `发布-订阅设计模式`
-
-<img title="" src="./Node-js学习笔记/re-sub.webp" alt="">
 
 当一个发布者有新消息时，就将这个消息发布到调度中心。调度中心就会将这个消息通知给所有订阅者。这就实现了发布者和订阅者之间的解耦，发布者和订阅者不再直接依赖于彼此，他们可以独立地扩展自己.
 

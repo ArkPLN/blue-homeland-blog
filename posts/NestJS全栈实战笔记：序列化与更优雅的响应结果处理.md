@@ -8,7 +8,6 @@ tags:
   - fullstack
 categories:
   - backend
-banner_img: /images/nest-logo.png
 description: >-
   AI全栈时代，如何优雅处理API响应？本文直击NestJS中手动拼接响应、DTO冗余与敏感数据泄露痛点。利用类型映射与序列化机制，践行DRY原则实现自动化数据脱敏，结合真实项目代码，提高工程化开发质量
 date: 2026-02-21 21:16:45

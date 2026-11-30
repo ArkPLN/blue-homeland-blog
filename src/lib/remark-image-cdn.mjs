@@ -12,9 +12,32 @@
  * 远程 URL（http(s)://）、`data:`、`mailto:` 以及已写死的绝对路径（以 `/` 开头）保持原样，
  * 交由后续 remarkKeepImageAsHtml 处理为 `<img>`。
  *
+ * 本地相对路径同时校验 `public/images/` 下源图是否存在；缺失只警告不断构建
+ * （作者可能先提交文字后补图），文件名取自当前处理的 Markdown 文件。
+ *
  * 必须排在 remarkKeepImageAsHtml 之前：本插件改写 image 节点的 url，
  * remarkKeepImageAsHtml 再把改写后的 url 原样写入 `<img src>`。
  */
+import fs from 'node:fs';
+import path from 'node:path';
+
+function docNameOf(file) {
+  try {
+    const raw = file?.history?.[0] ?? file?.path ?? '';
+    if (!raw) return '<unknown>';
+    return path.basename(String(raw));
+  } catch {
+    return '<unknown>';
+  }
+}
+
+function publicImageExists(rest) {
+  try {
+    return fs.statSync(path.resolve('public/images', rest)).isFile();
+  } catch {
+    return false;
+  }
+}
 function isRemoteOrSpecial(src) {
   return (
     /^(https?:)?\/\//.test(src) ||
@@ -25,17 +48,29 @@ function isRemoteOrSpecial(src) {
 }
 
 export function remarkImageCdn() {
-  return function (tree) {
+  return function (tree, file) {
     const prefix = '/cdn-img';
+    const docName = docNameOf(file);
     const walk = (node) => {
       if (!node || !node.children) return;
       for (const child of node.children) {
         if (child.type === 'image' && child.url) {
           const src = String(child.url);
-          if (isRemoteOrSpecial(src)) continue;
+          if (isRemoteOrSpecial(src)) {
+            walk(child);
+            continue;
+          }
           // 相对路径：去掉前导 ./ ./ / 等前缀，拼到 /images 或 /cdn-img 下
           const rest = src.replace(/^\.?\/+/, '');
-          if (!rest) continue;
+          if (!rest) {
+            walk(child);
+            continue;
+          }
+          if (!publicImageExists(rest)) {
+            console.warn(
+              `[remark-image-cdn] 缺失源图: ${docName} 引用 ${src}，public/images/${rest} 不存在`,
+            );
+          }
           child.url = `${prefix}/${rest}`;
         }
         walk(child);

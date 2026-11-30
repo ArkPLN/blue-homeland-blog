@@ -10,7 +10,6 @@ categories:
 keywords: 'react,web,nodejs,frontend'
 description: 'Zustand状态管理库在React项目中的实战应用笔记'
 date: 2025-11-10 22:15:09
-banner_img: /images/zustand.webp
 ---
 
 # Zustand实战应用笔记
