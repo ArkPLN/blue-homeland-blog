@@ -1,17 +1,26 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 /**
- * 把任意 YAML 标量(Date/number/boolean/嵌套对象)规整成字符串。
- * undefined 保留为 undefined（保持 optional 语义）。
+ * 空值归一：null → undefined（description/cover 存在空值写法）。
  */
-function asString() {
+function optionalString() {
+  return z.preprocess((v) => v ?? undefined, z.string().optional());
+}
+
+/**
+ * 数组归一：缺失 → []；数组 → 去空白去空；字符串 → 逗号切分。
+ */
+function stringArray() {
   return z.preprocess((v) => {
-    if (v == null) return undefined;
-    if (v instanceof Date) return v.toISOString();
-    if (typeof v === 'object') return JSON.stringify(v);
-    return String(v);
-  }, z.string().optional());
+    if (v === undefined) return [];
+    if (Array.isArray(v)) return v.map((x) => String(x).trim()).filter(Boolean);
+    return String(v)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }, z.array(z.string()));
 }
 
 /**
@@ -31,22 +40,19 @@ function generateId({ entry }: { entry: string }): string {
 
 const postsCollection = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './posts', generateId }),
-  // 全字段 optional + preprocess 统一成 string：兼容历史 frontmatter 极不统一的现状
+  // L1 归一：类型校验 + 逗号字符串归一 + 单数别名删除（非 strict 起步，2.5 再收紧）
   schema: z.object({
-    title: asString(),
-    description: asString(),
-    date: asString(),
-    updated: asString(),
-    cover: asString(),
-    categories: z.union([z.array(z.string()), z.string()]).optional(),
-    category: z.union([z.array(z.string()), z.string()]).optional(),
-    tags: z.union([z.array(z.string()), z.string()]).optional(),
-    tag: z.union([z.array(z.string()), z.string()]).optional(),
-    // 兼容旧字段，不校验不报错
-    index_img: asString(),
-    banner_img: asString(),
-    abbrlink: z.union([z.string(), z.number()]).optional(),
-  }),
+    title: z.string().min(1),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    description: optionalString(),
+    cover: optionalString(),
+    banner_img: optionalString(),
+    keywords: stringArray(),
+    categories: stringArray(),
+    tags: stringArray(),
+    id: z.number().int().positive().optional(),
+  }).strict(),
 });
 
 export const collections = { posts: postsCollection };

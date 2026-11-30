@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleView from '../../components/ArticleView.astro';
+import { getAllPosts, groupPostsByCategory, groupPostsByTag } from '../../lib/posts';
+
+function formatDate(value: Date): string {
+  return new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(value);
+}
+
+export async function getStaticPaths() {
+  const entries = await getCollection('posts');
+  return entries
+    .filter((entry) => entry.data.id !== undefined)
+    .map((entry) => ({
+      params: { id: String(entry.data.id) },
+      props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+const data = entry.data;
+
+// 短地址页的规范地址指向 slug 页，避免分散收录权重
+const siteUrl = Astro.site ?? new URL('https://arkpln.netlify.app');
+const slugUrl = new URL(`/posts/${encodeURIComponent(entry.id)}/`, siteUrl).toString();
+
+const allPosts = await getAllPosts();
+const categories = groupPostsByCategory(allPosts);
+const tags = groupPostsByTag(allPosts);
+const categoryEntries = [...categories.entries()];
+const tagEntries = [...tags.entries()];
+
+const updatedField = data.updated ?? data.date;
+const updatedTime = formatDate(updatedField);
+
+// remarkReadingTime 插件在 Content Collections render() 下可读取到
+const totalWords = remarkPluginFrontmatter.totalWords ?? 0;
+const readingMinutes = remarkPluginFrontmatter.minutesRead ?? 1;
+
+const postCategories = data.categories;
+const postTags = data.tags;
+const activeCategory = postCategories.length > 0 ? String(postCategories[0]) : null;
+const activeTag = postTags.length > 0 ? String(postTags[0]) : null;
+const titleText = data.title;
+const descriptionText = String(data.description ?? `${titleText} - 蔚蓝之家`);
+const ogImage = data.cover
+  ? new URL(String(data.cover), siteUrl).toString()
+  : undefined;
+---
+
+<ArticleView
+  titleText={titleText}
+  descriptionText={descriptionText}
+  canonical={slugUrl}
+  ogImage={ogImage}
+  updatedTime={updatedTime}
+  totalWords={totalWords}
+  readingMinutes={readingMinutes}
+  categoryEntries={categoryEntries}
+  tagEntries={tagEntries}
+  activeCategory={activeCategory}
+  activeTag={activeTag}
+  slug={entry.id}
+  headings={headings}
+>
+  <Content />
+</ArticleView>

@@ -21,7 +21,7 @@ function toTimestamp(dateValue: string | null): number {
   return Number.isNaN(timestamp) ? 0 : timestamp;
 }
 
-function buildPostIndexLines(posts: SearchIndexItem[], site: string): string {
+export function buildPostIndexLines(posts: SearchIndexItem[], site: string): string {
   return posts
     .map((post) => {
       const mdUrl = postMarkdownUrl(site, post.slug);
@@ -32,7 +32,7 @@ function buildPostIndexLines(posts: SearchIndexItem[], site: string): string {
     .join('\n');
 }
 
-function injectPostIndex(content: string, postsSection: string): string {
+export function injectPostIndex(content: string, postsSection: string): string {
   const postsBlock = `## Posts\n\n${postsSection}`;
 
   if (content.includes('## Posts')) {

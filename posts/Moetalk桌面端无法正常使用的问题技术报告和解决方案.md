@@ -1,13 +1,13 @@
 ---
+id: 1331204612
 title: Moetalk桌面端无法正常使用的问题技术报告和解决方案
-tgs: 
+tags: 
 - nginx
 - technical-report
 - problem-solving
 - Moetalk
 categories: 
 - dev
-abbrlink: 1331204612
 description: 'Moetalk桌面端技术问题报告与Nginx解决方案，详细记录问题排查和修复过程'
 date: 2025-09-22 21:09:22
 ---

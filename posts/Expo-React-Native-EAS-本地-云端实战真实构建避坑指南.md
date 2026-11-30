@@ -1,4 +1,5 @@
 ---
+id: 2379479118
 title: Expo React Native + EAS 本地/云端实战真实构建避坑指南
 tags:
   - react
@@ -6,10 +7,8 @@ tags:
   - compile-issue
   - mobile-development
   - cross-platform
-abbrlink: 2379479118
 categories:
   - mobile
-index_img: /images/rn.webp
 banner_img: /images/rn.webp
 date: 2026-01-30 16:40:33
 description:

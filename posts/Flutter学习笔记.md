@@ -1,4 +1,5 @@
 ---
+id: 1134849698
 title: Flutter学习笔记
 tags: 
 - flutter
@@ -7,10 +8,8 @@ tags:
 - cross-platform
 categories: 
 - mobile
-abbrlink: 1134849698
 description: 'Flutter移动端开发学习笔记，涵盖Dart语言和跨平台开发'
 date: 2025-10-23 20:32:40
-index_img: /images/flutter.webp
 banner_img: /images/flutter.webp
 
 ---

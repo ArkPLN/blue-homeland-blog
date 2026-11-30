@@ -72,7 +72,7 @@ export async function getSearchDocuments(): Promise<SearchDocument[]> {
       description,
       date,
       content: sanitizeMarkdownForSearch(body),
-      url: `/posts/${encodeURIComponent(slug)}`,
+      url: data.id ? `/post/${data.id}` : `/posts/${encodeURIComponent(slug)}`,
     };
   });
 }

@@ -52,10 +52,12 @@ Feel free to check [our documentation](https://docs.astro.build) or jump into ou
 
 对应源图位置：`public/images/trae-work-reimburse/01-pain-point.webp`
 
-构建时 `remarkImageCdn` 插件（`src/lib/remark-image-cdn.mjs`）按环境自动改写路径：
+构建时 `remarkImageCdn` 插件（`src/lib/remark-image-cdn.mjs`）统一改写路径：
 
-- 本机 `pnpm dev` / `pnpm preview`：改写成 `/images/<相对路径>`，直接走静态文件，本地可渲染。
-- Netlify 部署（`NETLIFY=true`）：改写成 `/cdn-img/<相对路径>`，经 `netlify.toml` 重定向到 `/.netlify/images?url=/images/:splat&w=1280&q=80`，走 Netlify Image CDN 转换与内容协商。
+- 所有构建：改写成 `/cdn-img/<相对路径>`，经 `netlify.toml` 重定向到 `/.netlify/images?url=/images/:splat&w=1280&q=80`，走 Netlify Image CDN 转换与内容协商。
+- 本机 `pnpm dev`：`dev-image-fallback` 集成把 `/cdn-img/*` 请求回退到 `public/images` 同路径源图，文章图片正常顯示。
+- `netlify dev` 与线上：走真实 Image CDN，无需额外配置。
+- `pnpm preview`：纯静态服务，不运行回退逻辑，Markdown 图片可能无法加载；图片验证以 `pnpm dev` / `netlify dev` 为准，`preview` 只用于验证无图页面结构。
 
 远程图片（`http(s)://`）、`data:` URI、以及已写死的绝对路径（以 `/` 开头）保持原样。frontmatter 的 `cover` 字段由布局组件单独渲染，按绝对路径写 `/images/...` 即可。
 

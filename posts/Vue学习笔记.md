@@ -1,4 +1,5 @@
 ---
+id: 1901149387
 title: Vue学习笔记
 categories: 
 - frontend
@@ -7,7 +8,6 @@ tags:
 - frontend
 - javascript-framework
 - components
-abbrlink: 1901149387
 date: 2024-10-06 16:44:00
 keywords: vue,nodejs,frontend,vuejs
 description: 'Vue.js渐进式JavaScript框架学习笔记，涵盖模板语法和组件化开发'

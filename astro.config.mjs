@@ -4,6 +4,7 @@ import tailwind from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import astroLlmsTxt from '@4hse/astro-llms-txt';
 import { llmsPostIndex } from './src/integrations/llms-post-index';
+import { devImageFallback } from './src/integrations/dev-image-fallback';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import { remarkReadingTime } from './src/lib/remark-reading-time.mjs';
@@ -37,15 +38,10 @@ function remarkKeepImageAsHtml() {
 }
 
 // https://astro.build/config
-// Netlify 构建置 NETLIFY=true、netlify dev 置 NETLIFY_DEV=true；本机 astro dev/preview 两者皆无。
-// 在配置加载时（主进程）读取，通过插件选项闭包传入，避免在 Vite markdown 工作进程里拿不到环境变量。
-const imageCdnEnabled =
-  process.env.NETLIFY === 'true' || process.env.NETLIFY_DEV === 'true';
-
 export default defineConfig({
   site: process.env.SITE_URL ?? 'https://arkpln.netlify.app',
   markdown: {
-    remarkPlugins: [[remarkImageCdn, { cdn: imageCdnEnabled }], remarkKeepImageAsHtml, remarkMermaidToHtml, remarkReadingTime],
+    remarkPlugins: [remarkImageCdn, remarkKeepImageAsHtml, remarkMermaidToHtml, remarkReadingTime],
     shikiConfig: {
       theme: 'github-dark',
       wrap: true,
@@ -58,6 +54,10 @@ export default defineConfig({
   integrations: [
     sitemap({
       serialize(item) {
+        // 短地址页只做分享跳转，不参与收录
+        if (item.url.includes('/post/')) {
+          return undefined;
+        }
         // 首页
         if (/^https?:\/\/[^/]+\/?$/.test(item.url)) {
           item.changefreq = 'daily';
@@ -166,6 +166,7 @@ export default defineConfig({
       pageSeparator: '\n\n---\n\n',
     }),
     llmsPostIndex(),
+    devImageFallback(),
   ],
   vite: {
     plugins: [tailwind()],

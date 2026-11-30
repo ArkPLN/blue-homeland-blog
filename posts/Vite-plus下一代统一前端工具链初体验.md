@@ -1,4 +1,5 @@
 ---
+id: 482054044
 title: Vite-plus下一代统一前端工具链初体验
 tags:
   - frontend
@@ -6,7 +7,6 @@ tags:
   - web
   - vue
   - react
-abbrlink: 482054044
 categories:
   - frontend
 description: 初探下一代前端工具链VitePlus

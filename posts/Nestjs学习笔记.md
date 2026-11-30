@@ -1,4 +1,5 @@
 ---
+id: 391860339
 title: Nestjs学习笔记
 tags: 
 - nestjs
@@ -8,7 +9,6 @@ tags:
 - enterprise
 categories: 
 - backend
-abbrlink: 391860339
 date: 2025-07-27 11:28:46
 keywords: nestjs,nodejs,web
 description: 'NestJS企业级Node.js后端框架学习笔记，涵盖模块化和依赖注入等核心概念'

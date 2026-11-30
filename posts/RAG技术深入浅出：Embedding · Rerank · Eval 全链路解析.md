@@ -1,4 +1,5 @@
 ---
+id: 404600216
 title: 'RAG技术深入浅出：Embedding · Rerank · Eval 全链路解析'
 date: '2026-06-29 10:18:51'
 categories:

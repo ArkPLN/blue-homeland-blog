@@ -1,4 +1,5 @@
 ---
+id: 1742893792
 title: 'Express:轻量化的Web开发框架'
 tags: 
 - express
@@ -7,7 +8,6 @@ tags:
 - backend
 categories: 
 - backend
-abbrlink: 1742893792
 date: 2024-10-27 22:37:23
 keywords: express,nodejs,frontend
 description: 'Express轻量化Node.js Web开发框架学习笔记，涵盖路由、中间件和模板引擎'

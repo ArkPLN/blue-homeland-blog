@@ -1,4 +1,5 @@
 ---
+id: 668889422
 title: FastAPI学习笔记
 tags: 
 - fastapi
@@ -8,7 +9,6 @@ tags:
 - backend
 categories: 
 - backend
-abbrlink: 668889422
 date: 2025-10-18 13:26:51
 description: 'FastAPI高性能Python Web框架学习笔记，涵盖快速开发和类型提示特性'
 ---

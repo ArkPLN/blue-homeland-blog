@@ -2,8 +2,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type PostSummary = {
   slug: string;
+  id: number | null;
   title: string;
-  date: string | null;
+  date: Date;
   description: string | null;
   categories: string[];
   tags: string[];
@@ -11,29 +12,9 @@ export type PostSummary = {
 
 type PostEntry = CollectionEntry<'posts'>;
 
-function toStringArray(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return value
-      .map((item) => String(item).trim())
-      .filter(Boolean);
-  }
-
-  if (typeof value === 'string') {
-    return value
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean);
-  }
-
-  return [];
-}
-
-function toTimestamp(dateValue: string | null): number {
+function toTimestamp(dateValue: Date | null): number {
   if (!dateValue) return 0;
-  // 兼容 "YYYY-MM-DD HH:mm:ss"（空格分隔）格式
-  const normalized = dateValue.trim().replace(/\s+/, 'T');
-  const timestamp = Date.parse(normalized);
-  return Number.isNaN(timestamp) ? 0 : timestamp;
+  return dateValue.getTime();
 }
 
 /**
@@ -45,19 +26,15 @@ export async function getAllPosts(): Promise<PostSummary[]> {
   return entries
     .map((entry) => {
       const data = entry.data;
-      const title = String(data.title ?? entry.id);
-      const date = data.date ? String(data.date) : null;
-      const description = data.description ? String(data.description) : null;
-      const categories = toStringArray(data.categories ?? data.category);
-      const tags = toStringArray(data.tags ?? data.tag);
 
       return {
         slug: entry.id,
-        title,
-        date,
-        description,
-        categories,
-        tags,
+        id: data.id ?? null,
+        title: data.title,
+        date: data.date,
+        description: data.description ?? null,
+        categories: data.categories,
+        tags: data.tags,
       };
     })
     .sort((a, b) => toTimestamp(b.date) - toTimestamp(a.date));

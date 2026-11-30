@@ -1,4 +1,5 @@
 ---
+id: 406893744
 title: 'Rust+AI学习笔记'
 date: '2026-11-30 15:36:52'
 categories:

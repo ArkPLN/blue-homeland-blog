@@ -1,5 +1,6 @@
 ---
 import type { PostSummary } from '../lib/posts';
+import { postUrl } from '../lib/post-lookup';
 
 interface Props {
   title: string;
@@ -9,16 +10,12 @@ interface Props {
 
 const { title, posts, emptyText = '暂无文章。' } = Astro.props;
 
-function formatDate(value: string | null) {
-  if (!value) return '未知日期';
-  const normalized = value.trim().replace(' ', 'T');
-  const date = new Date(normalized);
-  if (Number.isNaN(date.getTime())) return value;
+function formatDate(value: Date) {
   return new Intl.DateTimeFormat('zh-CN', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(date);
+  }).format(value);
 }
 ---
 
@@ -31,7 +28,7 @@ function formatDate(value: string | null) {
       <div class="mt-4 space-y-3">
         {posts.map((post) => (
           <a
-            href={`/posts/${encodeURIComponent(post.slug)}`}
+            href={postUrl(post)}
             class="surface-card interactive-card block p-4"
           >
             <h3 class="card-title break-words text-base font-semibold">{post.title}</h3>

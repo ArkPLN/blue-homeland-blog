@@ -1,4 +1,5 @@
 ---
+id: 1300265934
 title: Nextjs学习笔记
 tags: 
 - nextjs
@@ -8,10 +9,8 @@ tags:
 - app-router
 categories: 
 - frontend
-abbrlink: 1300265934
 keywords: 'nodejs,nextjs,react'
 date: 2025-12-24 19:02:55
-index_img: /images/nextjs.webp
 banner_img: /images/nextjs.webp
 description: 'Next.js框架学习笔记，涵盖服务端渲染、路由系统和App Router等核心概念'
 ---

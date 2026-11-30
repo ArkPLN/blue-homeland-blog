@@ -1,26 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
-import SidebarNav from '../../components/SidebarNav.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import TableOfContents from '../../components/TableOfContents.astro';
-import AiSummary from '../../components/AiSummary.astro';
+import ArticleView from '../../components/ArticleView.astro';
 import { getAllPosts, groupPostsByCategory, groupPostsByTag } from '../../lib/posts';
 
-function normalizeDateInput(value: string): string {
-  const trimmed = value.trim();
-  if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(:\d{2})?$/.test(trimmed)) {
-    return trimmed.replace(/\s+/, 'T');
-  }
-  return trimmed;
-}
-
-function formatDate(value: string | Date | null): string {
-  if (!value) return '未知';
-  const date =
-    value instanceof Date
-      ? value
-      : new Date(typeof value === 'string' ? normalizeDateInput(value) : value);
-  if (Number.isNaN(date.getTime())) return '未知';
+function formatDate(value: Date): string {
   return new Intl.DateTimeFormat('zh-CN', {
     year: 'numeric',
     month: '2-digit',
@@ -28,7 +11,7 @@ function formatDate(value: string | Date | null): string {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-  }).format(date);
+  }).format(value);
 }
 
 export async function getStaticPaths() {
@@ -49,87 +32,40 @@ const tags = groupPostsByTag(allPosts);
 const categoryEntries = [...categories.entries()];
 const tagEntries = [...tags.entries()];
 
-const updatedField = data.updated ?? data.date ?? null;
-const updatedTime = formatDate(updatedField ?? null);
+const updatedField = data.updated ?? data.date;
+const updatedTime = formatDate(updatedField);
 
 // remarkReadingTime 插件在 Content Collections render() 下可读取到
 const totalWords = remarkPluginFrontmatter.totalWords ?? 0;
 const readingMinutes = remarkPluginFrontmatter.minutesRead ?? 1;
 
-const postCategories = Array.isArray(data.categories)
-  ? data.categories
-  : typeof data.categories === 'string'
-    ? [data.categories]
-    : [];
-const postTags = Array.isArray(data.tags)
-  ? data.tags
-  : typeof data.tags === 'string'
-    ? [data.tags]
-    : [];
+const postCategories = data.categories;
+const postTags = data.tags;
 const activeCategory = postCategories.length > 0 ? String(postCategories[0]) : null;
 const activeTag = postTags.length > 0 ? String(postTags[0]) : null;
 const siteUrl = Astro.site ?? new URL('https://arkpln.netlify.app');
 const canonical = new URL(Astro.url.pathname, siteUrl).toString();
-const titleText = String(data.title ?? '文章');
+const titleText = data.title;
 const descriptionText = String(data.description ?? `${titleText} - 蔚蓝之家`);
 const ogImage = data.cover
   ? new URL(String(data.cover), siteUrl).toString()
   : undefined;
 ---
 
-<BaseLayout
-  title={titleText}
-  description={descriptionText}
+<ArticleView
+  titleText={titleText}
+  descriptionText={descriptionText}
   canonical={canonical}
-  ogType="article"
   ogImage={ogImage}
+  updatedTime={updatedTime}
+  totalWords={totalWords}
+  readingMinutes={readingMinutes}
+  categoryEntries={categoryEntries}
+  tagEntries={tagEntries}
+  activeCategory={activeCategory}
+  activeTag={activeTag}
+  slug={entry.id}
+  headings={headings}
 >
-  <div class="post-bg-wrap" aria-hidden="true">
-    <div
-      class="post-bg-layer post-bg-light bg-cover bg-center bg-no-repeat"
-      style="background-image: url('/image/BG_View_Sky2.webp');"
-    ></div>
-    <div
-      class="post-bg-layer post-bg-dark bg-cover bg-center bg-no-repeat"
-      style="background-image: url('/image/night/BG_CommitteeRoom_Night.webp');"
-    ></div>
-    <div class="post-bg-overlay"></div>
-  </div>
-
-  <div class="pt-16">
-    <aside class="content-sidebar">
-      <SidebarNav
-        categoryEntries={categoryEntries}
-        tagEntries={tagEntries}
-        activeCategory={activeCategory}
-        activeTag={activeTag}
-      />
-    </aside>
-
-    <main class="min-h-[calc(100vh-4rem)] lg:ml-[280px]">
-      <div class="mx-auto w-full max-w-[1200px] p-4 lg:px-6 lg:py-4 xl:px-8">
-        <div class="flex gap-8">
-          <section class="min-w-0 flex-1">
-            <a href="/" class="text-link text-sm hover:underline">← 返回首页</a>
-            <h1 class="page-title mt-3 text-2xl font-bold sm:text-3xl">{titleText}</h1>
-            <div class="mt-4 flex flex-wrap gap-2 text-xs">
-              <span class="meta-chip">更新时间：{updatedTime}</span>
-              <span class="meta-chip">总字数：{totalWords}</span>
-              <span class="meta-chip">预计阅读：{readingMinutes} 分钟</span>
-            </div>
-            <AiSummary slug={entry.id} />
-            <article class="markdown-content surface-panel mt-4 w-full p-4 sm:p-6 md:p-8">
-              <Content />
-            </article>
-          </section>
-
-          <TableOfContents headings={headings} />
-        </div>
-      </div>
-    </main>
-  </div>
-</BaseLayout>
-
-<script>
-  import '../../scripts/mermaid-init';
-</script>
+  <Content />
+</ArticleView>

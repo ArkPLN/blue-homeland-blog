@@ -1,4 +1,5 @@
 ---
+id: 303649792
 title: React学习笔记
 categories: 
 - frontend
@@ -7,9 +8,7 @@ tags:
 - hooks
 - components
 - state-management
-index_img: /images/React.webp
 banner_img: /images/React.webp
-abbrlink: 303649792
 date: 2025-02-06 15:59:34
 keywords: react,frontend,web
 description: 'React框架学习笔记，涵盖组件、Hooks和状态管理等核心概念'

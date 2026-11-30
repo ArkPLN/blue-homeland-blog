@@ -1,4 +1,5 @@
 ---
+id: 447719203
 title: Node.js学习笔记
 tags: 
 - nodejs
@@ -9,7 +10,6 @@ tags:
 - esmodules
 categories: 
 - backend
-abbrlink: 447719203
 date: 2025-07-02 20:28:37
 description: 'Node.js运行时环境学习笔记，涵盖模块化、全局API和核心模块的全面总结'
 ---

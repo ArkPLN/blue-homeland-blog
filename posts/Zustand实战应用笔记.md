@@ -1,4 +1,5 @@
 ---
+id: 2955613371
 title: Zustand实战应用笔记
 tags: 
 - react
@@ -6,11 +7,9 @@ tags:
 - state-management
 categories: 
 - frontend
-abbrlink: 2955613371
 keywords: 'react,web,nodejs,frontend'
 description: 'Zustand状态管理库在React项目中的实战应用笔记'
 date: 2025-11-10 22:15:09
-index_img: /images/zustand.webp
 banner_img: /images/zustand.webp
 ---
 

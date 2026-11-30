@@ -1,4 +1,5 @@
 ---
+id: 1251921997
 title: TypeScript学习笔记
 tags: 
 - typescript
@@ -7,7 +8,6 @@ tags:
 - frontend
 categories: 
 - frontend
-abbrlink: 1251921997
 date: 2025-08-02 13:14:31
 keywords: typescript,javascript,ts,js,web
 description: 'TypeScript类型系统学习笔记，从基础到高级类型应用'

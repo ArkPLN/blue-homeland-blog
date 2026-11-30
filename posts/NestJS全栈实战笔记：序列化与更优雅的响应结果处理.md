@@ -1,4 +1,5 @@
 ---
+id: 4238683975
 title: NestJS全栈实战笔记：序列化与更优雅的响应结果处理
 tags:
   - nestjs
@@ -7,12 +8,10 @@ tags:
   - fullstack
 categories:
   - backend
-index_img: /images/nest-logo.png
 banner_img: /images/nest-logo.png
 description: >-
   AI全栈时代，如何优雅处理API响应？本文直击NestJS中手动拼接响应、DTO冗余与敏感数据泄露痛点。利用类型映射与序列化机制，践行DRY原则实现自动化数据脱敏，结合真实项目代码，提高工程化开发质量
-abbrlink: 4238683975
-dat: 2026-02-21 21:16:45
+date: 2026-02-21 21:16:45
 ---
 
 # NestJS全栈实战笔记：序列化与更优雅的响应结果处理

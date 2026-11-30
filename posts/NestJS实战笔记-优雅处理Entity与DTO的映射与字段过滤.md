@@ -1,14 +1,13 @@
 ---
+id: 2862114693
 title: 'NestJS全栈实战笔记:优雅处理Entity与DTO的映射与字段过滤'
 tags:
   - nestjs
   - backend
   - nodejs
   - fullstack
-abbrlink: 2862114693
 categories:
   - backend
-index_img: /images/nest-logo.png
 banner_img: /images/nest-logo.png
 description: 使用TypeORM配合Nest.js开发，维护实体与DTO数据的正确处理
 date: 2026-02-08 17:40:24
