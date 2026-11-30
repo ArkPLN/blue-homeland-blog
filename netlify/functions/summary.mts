@@ -1,4 +1,4 @@
-import type { Config } from '@netlify/functions';
+import type { Config, Context } from '@netlify/functions';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { generateText } from 'ai';
 import {
@@ -7,9 +7,13 @@ import {
   summaryJsonResponse,
   validateSummaryRequest,
 } from '../shared/summary-request.ts';
+import {
+  checkAndIncrementDailyQuota,
+  getClientIp,
+} from '../shared/summary-quota.ts';
 
-const DEFAULT_BASE_URL = 'https://api.siliconflow.cn/v1';
-const DEFAULT_MODEL = 'deepseek-ai/DeepSeek-V4-Flash';
+const DEFAULT_BASE_URL = 'https://api.deepseek.com/v1';
+const DEFAULT_MODEL = 'deepseek-chat';
 const MAX_SOURCE_CHARACTERS = 50_000;
 const MODEL_TIMEOUT_MS = 25_000;
 
@@ -40,7 +44,10 @@ function safeErrorType(error: unknown): string {
   return error instanceof Error ? error.name || 'Error' : 'UnknownError';
 }
 
-export default async function handler(request: Request): Promise<Response> {
+export default async function handler(
+  request: Request,
+  context?: Pick<Context, 'ip'>,
+): Promise<Response> {
   const validation = validateSummaryRequest(request);
   if (!validation.ok) {
     return summaryErrorResponse(
@@ -83,12 +90,25 @@ export default async function handler(request: Request): Promise<Response> {
 
     const apiKey = process.env.SILICONFLOW_API_KEY?.trim();
     if (!apiKey) {
-      console.error('[ai-summary] Missing SiliconFlow API key');
+      console.error('[ai-summary] Missing LLM API key');
       return summaryErrorResponse('Summary service is not configured', 500);
     }
 
-    const siliconflow = createOpenAICompatible({
-      name: 'siliconflow',
+    const clientIp = getClientIp(request, context);
+    const quota = await checkAndIncrementDailyQuota(clientIp);
+    if (!quota.allowed) {
+      console.info('[ai-summary] Daily quota exceeded', {
+        slug,
+        count: quota.count,
+        limit: quota.limit,
+      });
+      return summaryErrorResponse('Daily quota exceeded', 429, false, {
+        'Retry-After': String(quota.retryAfterSec),
+      });
+    }
+
+    const llm = createOpenAICompatible({
+      name: 'summary-provider',
       apiKey,
       baseURL:
         process.env.SILICONFLOW_BASE_URL?.trim() || DEFAULT_BASE_URL,
@@ -102,7 +122,7 @@ export default async function handler(request: Request): Promise<Response> {
     });
 
     const result = await generateText({
-      model: siliconflow(
+      model: llm(
         process.env.SILICONFLOW_MODEL?.trim() || DEFAULT_MODEL,
       ),
       system:
@@ -111,11 +131,6 @@ export default async function handler(request: Request): Promise<Response> {
       maxOutputTokens: 300,
       temperature: 0.2,
       abortSignal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
-      providerOptions: {
-        siliconflow: {
-          enable_thinking: false,
-        },
-      },
     });
 
     console.info('[ai-summary] Model call completed', {

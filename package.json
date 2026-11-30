@@ -19,6 +19,7 @@
     "@ai-sdk/openai-compatible": "^3.0.43",
     "@astrojs/sitemap": "^3.7.3",
     "@lucide/astro": "^1.7.0",
+    "@netlify/blobs": "^10.7.13",
     "@tailwindcss/vite": "^4.2.2",
     "@types/node": "^25.5.2",
     "ai": "^7.0.90",

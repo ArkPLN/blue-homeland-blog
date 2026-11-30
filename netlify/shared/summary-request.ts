@@ -71,8 +71,14 @@ export function summaryErrorResponse(
   message: string,
   status: number,
   bodyless = false,
+  extraHeaders?: HeadersInit,
 ): Response {
   const headers = new Headers({ 'Cache-Control': 'no-store' });
+  if (extraHeaders) {
+    new Headers(extraHeaders).forEach((value, name) => {
+      headers.set(name, value);
+    });
+  }
   if (status === 405) headers.set('Allow', 'GET');
   if (bodyless) {
     return new Response(null, { status, headers: withSummaryHeaders(headers) });
