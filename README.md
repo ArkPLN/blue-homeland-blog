@@ -1,46 +1,29 @@
-# Astro Starter Kit: Minimal
+# 蔚蓝之家（Astro Blog）
 
-```sh
-pnpm create astro@latest -- --template minimal
-```
-
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
+中文技术博客，Astro 6 + Tailwind 4 纯静态预渲染。包管理器只用 `pnpm@10.32.1`，Node `>=22.12.0`。
 
 ## 🧞 Commands
 
-All commands are run from the root of the project, from a terminal:
+| Command | Action |
+| :------ | :----- |
+| `pnpm install` | Installs dependencies |
+| `pnpm dev` | Starts local dev server at `localhost:4321` |
+| `pnpm build` | Build your production site to `./dist/` |
+| `pnpm preview` | Preview your build locally, before deploying |
+| `pnpm test` | Unit + integration tests (vitest projects) |
+| `pnpm test:e2e` | E2E tests (needs `pnpm build` first) |
+| `pnpm test:visual` | Visual regression tests, baselines in `tests/vrt/__screenshots__/` |
+| `pnpm test:coverage` | Coverage with lines/functions/branches ≥70% gate |
+| `pnpm post` | Interactive new post scaffolding (`scripts/create-post.mjs`, auto-assigns numeric `id`) |
+| `pnpm count` | Word-count report (`scripts/count-words.mjs`) |
+| `pnpm astro ...` | Run CLI commands like `astro add`, `astro check` |
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+## 📝 内容与路由
 
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- 文章在仓库根目录 `posts/*.md`（不在 `src/content/`）。Slug（`entry.id`）派生规则：文件名去 `.md` → `decodeURIComponent` → `%` 替换为 `-`，改文件名即改 URL。
+- Frontmatter schema 严格校验（`src/content.config.ts`）：`title` + `date` 必填，`id` 为可选正整数，其余字段归一；未知键构建失败。
+- 每篇文章有数字 `id`，除 slug 长地址外还有短地址 `/post/{id}/`（同一模板，规范地址仍为 slug 页，sitemap 只收录 slug；列表与搜索默认用短链）。
+- 单篇 Markdown 文本接口：`/posts/<slug>.md`，AI 摘要函数从同源获取。
 
 ## 🖼 文章图片引用规则
 
@@ -55,9 +38,16 @@ Feel free to check [our documentation](https://docs.astro.build) or jump into ou
 构建时 `remarkImageCdn` 插件（`src/lib/remark-image-cdn.mjs`）统一改写路径：
 
 - 所有构建：改写成 `/cdn-img/<相对路径>`，经 `netlify.toml` 重定向到 `/.netlify/images?url=/images/:splat&w=1280&q=80`，走 Netlify Image CDN 转换与内容协商。
-- 本机 `pnpm dev`：`dev-image-fallback` 集成把 `/cdn-img/*` 请求回退到 `public/images` 同路径源图，文章图片正常顯示。
+- 本机 `pnpm dev`：`dev-image-fallback` 集成把 `/cdn-img/*` 请求回退到 `public/images` 同路径源图，文章图片正常显示。
 - `netlify dev` 与线上：走真实 Image CDN，无需额外配置。
 - `pnpm preview`：纯静态服务，不运行回退逻辑，Markdown 图片可能无法加载；图片验证以 `pnpm dev` / `netlify dev` 为准，`preview` 只用于验证无图页面结构。
+
+输出与校验：
+
+- 每个内容图片 `<img>` 自动带 `loading="lazy" decoding="async"`；alt 为空会告警（装饰图可保留空 alt）。
+- 构建期校验源图存在性（Markdown 相对路径缺失、`cover`/`banner_img` 悬空、产物中有源图缺失的 `/cdn-img/`），只警告不断构建。
+- 不要热链不稳定的远程图（`vercel.app/_astro` 哈希资源、`nextjs.org/_next/image` 这类对方可随时删除的地址）；下载到 `public/images/` 后用相对引用。
+- 浏览器内加载失败的图片自动替换为占位块（浅蓝圆角阴影边框 + 浅白底，居中显示 alt 文本，明暗主题跟随），逻辑在 `src/scripts/img-fallback-init.ts`。
 
 远程图片（`http(s)://`）、`data:` URI、以及已写死的绝对路径（以 `/` 开头）保持原样。frontmatter 的 `cover` 字段由布局组件单独渲染，按绝对路径写 `/images/...` 即可。
 
