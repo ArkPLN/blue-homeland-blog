@@ -8,10 +8,8 @@
 
   .ds-post-feed-shell {
     border: 0;
-    border-radius: var(--radius-dialog);
-    background: var(--ds-color-post-feed-bg);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    border-radius: 0;
+    background: transparent;
     box-shadow: none;
   }
 
@@ -122,11 +120,10 @@
 
   .ds-article-header {
     border: 0;
-    border-radius: var(--radius-dialog);
-    background: var(--ds-color-post-feed-bg);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    padding: var(--ds-space-4);
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    margin-bottom: var(--ds-space-5);
     box-shadow: none;
   }
 
@@ -200,6 +197,12 @@
     transition: color var(--ds-motion-fast) var(--ease-standard),
       border-color var(--ds-motion-fast) var(--ease-standard),
       background-color var(--ds-motion-fast) var(--ease-standard);
+  }
+
+  .ds-article-body {
+    width: 100%;
+    border-top: 1px solid var(--ds-color-line);
+    padding-top: var(--ds-space-6);
   }
 
   .ds-card {
@@ -423,7 +426,7 @@
     }
 
     .ds-article-header {
-      padding: var(--ds-space-6);
+      margin-bottom: var(--ds-space-6);
     }
 
     .ds-article-header__title {
@@ -432,9 +435,6 @@
   }
 
   @media (min-width: 48rem) {
-    .ds-article-header {
-      padding: var(--ds-space-6) var(--ds-space-8);
-    }
     .ds-row {
       gap: var(--ds-space-4);
       padding: var(--ds-space-4) var(--ds-space-6);

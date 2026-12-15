@@ -12,7 +12,7 @@ interface Props {
 const { title, posts, emptyText = '暂无文章。' } = Astro.props;
 ---
 
-<section class="ds-post-feed-shell p-4 sm:p-6" data-vrt="post-list">
+<section class="ds-post-feed-shell" data-vrt="post-list">
   <header class="ds-post-feed__header">
     <h2 class="ds-heading text-h2 font-bold sm:text-h2-lg">{title}</h2>
     <span class="ds-post-feed__count">共 {posts.length} 篇</span>

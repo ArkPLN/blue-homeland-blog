@@ -110,7 +110,7 @@ const themeScript = `
           <slot />
         </main>
       ) : (
-        <div class="pt-header-safe pb-nav-safe">
+        <div class="pt-header-safe">
           {
             showSidebar ? (
               <aside class="ds-sidebar">
@@ -126,7 +126,11 @@ const themeScript = `
           <main
             id="main-content"
             tabindex="-1"
-            class={showSidebar ? 'ds-main ds-main--with-sidebar' : 'ds-main'}
+            class={
+              showSidebar
+                ? 'ds-main ds-main--surface ds-main--with-sidebar pb-nav-safe'
+                : 'ds-main ds-main--surface pb-nav-safe'
+            }
           >
             <slot />
           </main>

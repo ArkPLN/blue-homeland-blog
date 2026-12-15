@@ -1,19 +1,13 @@
 @layer components {
   .ds-ai-summary {
-    margin-top: var(--ds-space-4);
-    min-height: var(--ds-ai-summary-min-mobile);
-    border: 1px solid var(--ds-color-line);
-    border-radius: var(--radius-card);
-    background: var(--ds-color-surface-1);
-    padding: var(--ds-space-4);
-    box-shadow: var(--ds-shadow-low);
-  }
-
-  @media (min-width: 48rem) {
-    .ds-ai-summary {
-      min-height: var(--ds-ai-summary-min);
-      padding: var(--ds-space-4) var(--ds-space-6);
-    }
+    margin: 0 0 var(--ds-space-6);
+    min-height: 0;
+    border: 0;
+    border-left: 3px solid var(--ds-color-action);
+    border-radius: 0;
+    background: transparent;
+    padding: var(--ds-space-1) 0 var(--ds-space-1) var(--ds-space-4);
+    box-shadow: none;
   }
 
   .ds-ai-summary__heading {
@@ -40,7 +34,7 @@
 
   .ds-ai-summary__status,
   .ds-ai-summary__content {
-    margin-top: var(--ds-space-3);
+    margin-top: var(--ds-space-2);
     line-height: var(--leading-ui);
     text-wrap: pretty;
   }

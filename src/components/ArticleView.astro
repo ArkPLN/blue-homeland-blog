@@ -48,7 +48,7 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
   activeCategory={activeCategory}
   activeTag={activeTag}
 >
-  <div class="mx-auto w-full max-w-main px-4 py-4 md:px-6 lg:px-8">
+  <div class="w-full max-w-main px-4 py-5 md:px-6 lg:py-6">
     <div class="flex gap-8">
       <section class="min-w-0 flex-1">
         <header class="ds-article-header">
@@ -91,7 +91,7 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
         </header>
         {
           tocItems.length > 0 ? (
-            <details class="ds-mobile-toc mt-4 xl:hidden">
+            <details class="ds-mobile-toc xl:hidden">
               <summary class="ds-mobile-toc__summary">
                 <span>目录</span>
                 <ChevronDown size={18} class="ds-nav-chevron shrink-0" aria-hidden="true" />
@@ -115,7 +115,7 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
           ) : null
         }
         <AiSummary slug={slug} />
-        <article class="markdown-content ds-panel mt-4 w-full p-4 sm:p-6 md:p-8" data-vrt="article-body">
+        <article class="markdown-content ds-article-body" data-vrt="article-body">
           <slot />
         </article>
       </section>

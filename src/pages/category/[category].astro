@@ -30,8 +30,8 @@ const pageDescription = `浏览分类「${currentCategory}」下的全部文章�
   ogType="website"
   activeCategory={currentCategory}
 >
-  <div class="px-4 py-4 md:px-6 lg:px-8">
-    <section class="mx-auto max-w-main space-y-6">
+  <div class="px-4 py-5 md:px-6 lg:py-6">
+    <section class="max-w-main">
       <PostList title={`分类：${currentCategory}`} posts={categoryPosts} emptyText="该分类下暂无文章。" />
     </section>
   </div>
