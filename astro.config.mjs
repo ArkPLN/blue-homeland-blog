@@ -8,6 +8,7 @@ import react from '@astrojs/react';
 import { llmsPostIndex } from './src/integrations/llms-post-index';
 import { imageReferenceCheck } from './src/integrations/image-reference-check';
 import { devImageFallback } from './src/integrations/dev-image-fallback';
+import { devGameFallback } from './src/integrations/dev-game-fallback';
 import { contentWatch } from './src/integrations/content-watch';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
@@ -94,6 +95,12 @@ export default defineConfig({
           item.priority = 0.6;
           return item;
         }
+        // 小游戏一览页
+        if (item.url.endsWith('/game')) {
+          item.changefreq = 'monthly';
+          item.priority = 0.6;
+          return item;
+        }
         return item;
       },
     }),
@@ -174,6 +181,7 @@ export default defineConfig({
     llmsPostIndex(),
     imageReferenceCheck(),
     devImageFallback(),
+    devGameFallback(),
     contentWatch(),
   ],
   vite: {

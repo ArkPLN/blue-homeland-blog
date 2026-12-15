@@ -1,5 +1,5 @@
 ---
-import { Home, Info, Music, SlidersHorizontal } from '@lucide/astro';
+import { Gamepad2, Home, Info, Music, SlidersHorizontal } from '@lucide/astro';
 import GlobalSearch from './GlobalSearch.astro';
 
 interface Props {
@@ -30,6 +30,15 @@ const {
     </div>
 
     <div class="ml-auto flex items-center gap-2 lg:justify-end lg:px-6">
+      <a
+        href="/game"
+        class="ds-icon-btn"
+        aria-label="小游戏"
+        title="小游戏"
+      >
+        <Gamepad2 size={18} aria-hidden="true" />
+      </a>
+
       <a
         href="/music"
         class="ds-icon-btn"

@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface GameEntry {
+  slug: string;
+  title: string;
+  meta: string;
+  description: string;
+}
+
+const games: GameEntry[] = [
+  {
+    slug: 'anpai21',
+    title: '暗牌 21 · 蔚蓝档案同人牌局',
+    meta: '策略卡牌 · 单机同人 · 点击即玩',
+    description:
+      '危险红调的冒险模式「挑战凯撒」五关连战；蓝调的休闲模式「夏莱的闲暇休息日」分牌局入门、牌局老手、牌局主宰三档，自由对战研讨会、茶话会与万魔殿的九位学生。',
+  },
+];
+
+const siteUrl = Astro.site ?? new URL('https://arkpln.netlify.app');
+const canonical = new URL(Astro.url.pathname, siteUrl).toString();
+const pageTitle = '小游戏 · 游戏一览 | 蔚蓝之家';
+const pageDescription = '蔚蓝之家小游戏合集，收录好友开发的网页小游戏，打开即玩。';
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonical}
+  ogType="website"
+  keywords="小游戏,暗牌21,蔚蓝档案,同人游戏,网页游戏"
+  siteHeaderProps={{ showHomeLink: true }}
+  backdropVariant="home"
+>
+  <div class="px-4 py-4 md:px-6 lg:px-8">
+    <section class="mx-auto max-w-main space-y-3">
+      <article class="ds-panel p-4 sm:p-6">
+        <h1 class="ds-heading text-h2 font-bold sm:text-h2-lg">小游戏一览</h1>
+        <div class="mt-4 space-y-3">
+          {games.map((game, index) => (
+            <a
+              href={`/game/${game.slug}/`}
+              class="ds-row ds-card-link"
+            >
+              <span class="ds-row__code" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div class="min-w-0 flex-1">
+                <h2 class="ds-card-title break-words text-card font-bold">{game.title}</h2>
+                <p class="ds-card-meta mt-1 text-meta">{game.meta}</p>
+                <p class="ds-card-copy mt-2 break-words text-small">{game.description}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </article>
+    </section>
+  </div>
+</BaseLayout>
