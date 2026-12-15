@@ -84,8 +84,9 @@
   }
 
   .ds-spinner {
-    display: inline-block;
+    display: block;
     transform-origin: center;
+    backface-visibility: hidden;
     will-change: transform;
     animation: var(--animate-spinner);
   }

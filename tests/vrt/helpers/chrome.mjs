@@ -51,6 +51,7 @@ export function createCdpClient(endpoint) {
   let nextId = 1;
   const pending = new Map();
   const eventWaiters = [];
+  const listeners = new Map();
 
   const ready = new Promise((resolve, reject) => {
     socket.addEventListener('open', () => resolve(undefined), { once: true });
@@ -69,6 +70,10 @@ export function createCdpClient(endpoint) {
         if (waiter.method === message.method) waiter.resolve(message.params);
         else eventWaiters.push(waiter);
       }
+      const cbs = listeners.get(message.method);
+      if (cbs) {
+        for (const cb of cbs) cb(message.params);
+      }
     }
   });
 
@@ -80,6 +85,11 @@ export function createCdpClient(endpoint) {
         pending.set(id, { resolve, reject });
         socket.send(JSON.stringify({ id, method, params }));
       });
+    },
+    onEvent(method, cb) {
+      if (!listeners.has(method)) listeners.set(method, new Set());
+      listeners.get(method).add(cb);
+      return () => listeners.get(method)?.delete(cb);
     },
     waitForEvent(method, timeoutMs = 30000) {
       return new Promise((resolve, reject) => {
@@ -165,4 +175,85 @@ export async function screenshotElement(client, url, selector, maskSelectors = [
     clip: { x, y, width, height, scale: 1 },
   });
   return Buffer.from(shot.data, 'base64');
+}
+
+export async function captureScenario(client, url, options = {}) {
+  const {
+    viewport = { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false },
+    reducedMotion = 'reduce',
+    theme = 'light',
+    selector = null,
+    maskSelectors = [],
+    beforeCapture = null,
+  } = options;
+
+  await client.send('Page.enable');
+  await client.send('Emulation.setDeviceMetricsOverride', {
+    width: viewport.width,
+    height: viewport.height,
+    deviceScaleFactor: viewport.deviceScaleFactor ?? 1,
+    mobile: Boolean(viewport.mobile),
+  });
+  await client.send('Emulation.setEmulatedMedia', {
+    features: [
+      { name: 'prefers-reduced-motion', value: reducedMotion },
+      { name: 'prefers-color-scheme', value: theme === 'dark' ? 'dark' : 'light' },
+    ],
+  });
+
+  const { identifier } = await client.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `try { localStorage.setItem('theme', ${JSON.stringify(theme)}); } catch (e) {}`,
+  });
+
+  try {
+    const loadFired = client.waitForEvent('Page.loadEventFired');
+    await client.send('Page.navigate', { url });
+    await loadFired;
+    await client.send('Runtime.evaluate', {
+      expression: `new Promise((resolve) => {
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve(1))));
+        } else {
+          requestAnimationFrame(() => resolve(0));
+        }
+      })`,
+      awaitPromise: true,
+    });
+
+    if (beforeCapture) {
+      await client.send('Runtime.evaluate', {
+        expression: `(${beforeCapture.toString()})()`,
+        awaitPromise: true,
+      });
+      await client.send('Runtime.evaluate', {
+        expression: `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(1))))`,
+        awaitPromise: true,
+      });
+    }
+
+    if (maskSelectors.length > 0) {
+      await client.send('Runtime.evaluate', {
+        expression: `document.querySelectorAll(${JSON.stringify(maskSelectors.join(','))}).forEach((el) => { el.style.visibility = 'hidden'; });`,
+      });
+    }
+
+    if (selector) {
+      const { result } = await client.send('Runtime.evaluate', {
+        expression: `(function () { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()`,
+        returnByValue: true,
+      });
+      if (!result.value) throw new Error(`未找到元素: ${selector}`);
+      const { x, y, width, height } = result.value;
+      const shot = await client.send('Page.captureScreenshot', {
+        format: 'png',
+        clip: { x, y, width, height, scale: 1 },
+      });
+      return Buffer.from(shot.data, 'base64');
+    }
+
+    const shot = await client.send('Page.captureScreenshot', { format: 'png' });
+    return Buffer.from(shot.data, 'base64');
+  } finally {
+    await client.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }).catch(() => {});
+  }
 }

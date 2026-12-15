@@ -6,6 +6,9 @@ import { startStaticServer } from './helpers/static-server.mjs';
 import { searchPosts } from '../../src/lib/client-search';
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist');
+const POST_COUNT = fs
+  .readdirSync(path.resolve(DIST, '..', 'posts'))
+  .filter((name) => name.endsWith('.md')).length;
 
 let base = '';
 let closeServer = async () => {};
@@ -73,7 +76,7 @@ describe('e2e: 站点 smoke', () => {
     const response = await fetch(`${base}/search-index.json`);
     expect(response.status).toBe(200);
     const payload = (await response.json()) as { total: number; items: Array<{ slug: string; url: string }> };
-    expect(payload.total).toBe(31);
+    expect(payload.total).toBe(POST_COUNT);
     expect(payload.items[0]).toHaveProperty('slug');
     expect(payload.items[0]).toHaveProperty('url');
   });
@@ -88,7 +91,7 @@ describe('e2e: 站点 smoke', () => {
     const sitemap = await child.text();
     expect(sitemap).not.toContain('/post/');
     expect(sitemap).toContain('/posts/');
-    expect((sitemap.match(/\/posts\//g) || []).length).toBe(31);
+    expect((sitemap.match(/\/posts\//g) || []).length).toBe(POST_COUNT);
   });
 
   it('8 文章 img 含 loading 与 decoding', async () => {

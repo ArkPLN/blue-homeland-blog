@@ -83,24 +83,24 @@
 
 | 场景 | 指标 | 预算 | 基线 | 重构后 | 快速复核 | 最终 | 相对基线变化 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 移动端 `/` | LCP | ≤ 2.5s | **1964 ms** | **1794 ms** | — | — | `-170 ms`（`-8.7%`） |
-| 移动端 `/` | CLS | ≤ 0.1 | **0.00** | **0.00** | — | — | `0.00`（稳定） |
-| 移动端 `/` | 布局 / 阻塞指标 | TBT ≤ 200ms | 无独立 TBT；layout update 378ms | 无独立 TBT；layout update 457ms | — | — | 阶段 4 替换重背景后再压降 |
-| 移动端 `/` | 请求数 / 背景传输 | 请求 ≤ 20；背景 ≤ 40KB | **13** 请求（1 外部）；8 张背景 **1,472,182 B** | **12** 请求（**0 外部**）；8 张旧背景暂留至阶段 4 | — | — | 外部请求 `-1`（已清零）；背景待阶段 4 |
-| 移动端 `/posts/Nextjs.../` | LCP | ≤ 2.5s | **2528 ms**（超预算） | **1969 ms**（优化前 2572 ms） | — | — | `-559 ms`（`-22.1%`，转入预算内） |
-| 移动端 `/posts/Nextjs.../` | CLS | ≤ 0.1 | **0.00** | **0.00** | — | — | `0.00`（稳定） |
-| 移动端 `/posts/Nextjs.../` | 布局 / 阻塞指标 | TBT ≤ 200ms | 无独立 TBT；Mermaid reflow 175ms | 无独立 TBT；首屏 layout 597ms；Mermaid 147ms | — | — | Mermaid 重排 `-28 ms`；首屏 layout `-49%` |
-| 移动端 `/posts/Nextjs.../` | 请求数 / 外部资源 | 初始请求 ≤ 20；外部 0 | 初始 **9** / 含 Mermaid **23** 请求（2 外部） | 初始 **9** / 含 Mermaid **23** 请求（**0 外部**） | — | — | 外部请求 `-2`（已清零） |
-| 移动端 `/about/` | LCP | ≤ 2.5s | **1692 ms** | **1739 ms** | — | — | `+47 ms`（`+2.8%`，Slow 4G 正常波动） |
-| 移动端 `/about/` | CLS | ≤ 0.1 | **0.00** | **0.00** | — | — | `0.00`（稳定） |
-| 移动端 `/about/` | 布局 / 阻塞指标 | TBT ≤ 200ms | 无独立 TBT | 无独立 TBT | — | — | 无回归 |
-| 移动端 `/about/` | 请求数 / 外部资源 | 请求 ≤ 20；外部 0 | **10** 请求（2 外部：cdnjs + GitHub 27.1 kB） | **10** 请求（**0 外部**，头像横幅均自托管） | — | — | 外部请求 `-2`（已清零） |
-| 桌面端 `/` | LCP | ≤ 2.0s | **460 ms** | **201 ms** | — | — | `-259 ms`（`-56.3%`） |
-| 桌面端 `/` | CLS | ≤ 0.1 | **0.00** | **0.00** | — | — | `0.00`（稳定） |
-| 桌面端 `/posts/Nextjs.../` | LCP | ≤ 2.0s | **389 ms** | **229 ms**（优化前 339 ms） | — | — | `-160 ms`（`-41.1%`） |
-| 桌面端 `/posts/Nextjs.../` | CLS | ≤ 0.1 | **0.00** | **0.00** | — | — | `0.00`（稳定） |
-| 桌面端 `/about/` | LCP / CLS | — | **445 ms** / **0.00** | **144 ms** / **0.00** | — | — | `-301 ms`（`-67.6%`） |
-| 移动端交互 | 最大交互延迟 / INP | ≤ 200ms | 中位数 **117 ms**（峰值 **230 ms** 超预算）；交互 CLS **0.23** | 中位数 **187 ms**（峰值 **192 ms** 达标）；交互 CLS **0.00** | — | — | 峰值 INP `-38 ms`；交互 CLS `-0.23`（归零） |
+| 移动端 `/` | LCP | ≤ 2.5s | **1964 ms** | **1794 ms** | 跳过（阶段 4） | **2050 ms** | `+86 ms`（`+4.4%`，预算内） |
+| 移动端 `/` | CLS | ≤ 0.1 | **0.00** | **0.00** | 跳过（阶段 4） | **0.00** | `0.00`（稳定） |
+| 移动端 `/` | 布局 / 阻塞指标 | TBT ≤ 200ms | 无独立 TBT；layout update 378ms | 无独立 TBT；layout update 457ms | 跳过（阶段 4） | 无独立 TBT；layout update **345 ms** | layout `-33 ms`（`-8.7%`） |
+| 移动端 `/` | 请求数 / 背景传输 | 请求 ≤ 20；背景 ≤ 40KB | **13** 请求（1 外部）；8 张背景 **1,472,182 B** | **12** 请求（**0 外部**）；8 张旧背景暂留至阶段 4 | 跳过（阶段 4） | **13** 请求（**0 外部**）；3 张背景纹理 **30,188 B** | 外部请求 `-1`；背景 **`-97.9%`** |
+| 移动端 `/posts/Nextjs.../` | LCP | ≤ 2.5s | **2528 ms**（超预算） | **1969 ms**（优化前 2572 ms） | 跳过（阶段 4） | **2124 ms** | **`-404 ms`（`-16.0%`，预算内）** |
+| 移动端 `/posts/Nextjs.../` | CLS | ≤ 0.1 | **0.00** | **0.00** | 跳过（阶段 4） | **0.00** | `0.00`（稳定） |
+| 移动端 `/posts/Nextjs.../` | 布局 / 阻塞指标 | TBT ≤ 200ms | 无独立 TBT；Mermaid reflow 175ms | 无独立 TBT；首屏 layout 597ms；Mermaid 147ms | 跳过（阶段 4） | 无独立 TBT；首屏 layout **350 ms**（648 nodes）；Mermaid 215ms | 首屏 layout `-41.4%` vs 阶段 3 |
+| 移动端 `/posts/Nextjs.../` | 请求数 / 外部资源 | 初始请求 ≤ 20；外部 0 | 初始 **9** / 含 Mermaid **23** 请求（2 外部） | 初始 **9** / 含 Mermaid **23** 请求（**0 外部**） | 跳过（阶段 4） | **30** 全部同源请求（**0 外部**，含字重与按需 Mermaid） | 外部请求 `-2`（已清零） |
+| 移动端 `/about/` | LCP | ≤ 2.5s | **1692 ms** | **1739 ms** | 跳过（阶段 4） | **2026 ms** | `+334 ms`（`+19.7%`，含自托管横幅/字体，预算内） |
+| 移动端 `/about/` | CLS | ≤ 0.1 | **0.00** | **0.00** | 跳过（阶段 4） | **0.00** | `0.00`（稳定） |
+| 移动端 `/about/` | 布局 / 阻塞指标 | TBT ≤ 200ms | 无独立 TBT | 无独立 TBT | 跳过（阶段 4） | 无独立 TBT | 无回归 |
+| 移动端 `/about/` | 请求数 / 外部资源 | 请求 ≤ 20；外部 0 | **10** 请求（2 外部：cdnjs + GitHub 27.1 kB） | **10** 请求（**0 外部**，头像横幅均自托管） | 跳过（阶段 4） | **17** 请求（**0 外部**，含背景纹理与侧栏） | 外部请求 `-2`（已清零） |
+| 桌面端 `/` | LCP | ≤ 2.0s | **460 ms** | **201 ms** | 跳过（阶段 4） | **132 ms**（单次点检） | **`-328 ms`（`-71.3%`）** |
+| 桌面端 `/` | CLS | ≤ 0.1 | **0.00** | **0.00** | 跳过（阶段 4） | **0.00** | `0.00`（稳定） |
+| 桌面端 `/posts/Nextjs.../` | LCP | ≤ 2.0s | **389 ms** | **229 ms**（优化前 339 ms） | 跳过（阶段 4） | **152 ms**（单次点检） | **`-237 ms`（`-60.9%`）** |
+| 桌面端 `/posts/Nextjs.../` | CLS | ≤ 0.1 | **0.00** | **0.00** | 跳过（阶段 4） | **0.00** | `0.00`（稳定） |
+| 桌面端 `/about/` | LCP / CLS | ≤ 2.0s / ≤ 0.1 | **445 ms** / **0.00** | **144 ms** / **0.00** | 跳过（阶段 4） | 精简跳过（按用户指令） | 已在阶段 3 清零外部请求 |
+| 移动端交互 | 最大交互延迟 / INP | ≤ 200ms | 中位数 **117 ms**（峰值 **230 ms** 超预算）；交互 CLS **0.23** | 中位数 **187 ms**（峰值 **192 ms** 达标）；交互 CLS **0.00** | 跳过（阶段 4） | **212 ms / 216 ms**（4x CPU 实测）；交互 CLS **0.09** | CLS 较基线 `-0.14`（≤0.1 预算）；4x CPU 弹窗初开略超 200ms 需留痕 |
 
 ---
 
@@ -153,15 +153,15 @@
 
 | Insight | 阶段 1 基线状态 | 阶段 3 重构后 | 阶段 5 最终 | 处置结论 |
 | --- | --- | --- | --- | --- |
-| `RenderBlocking` | 触发：`cdnjs` `fira_code.min.css` + `BaseLayout.css`（移动预计可省 1074–1767 ms） | **已收缩**：仅本地 `BaseLayout.css`（移动预计可省 476–512 ms；桌面 0 ms） | — | 外部字体 CDN 阻塞已完全消除 |
-| `FontDisplay` | 触发：文章页 `FiraCode-Regular.woff2` `font-display: auto`（预计可省 2405 ms） | **已关闭**（未再触发） | — | `@fontsource/fira-code` 自托管 `font-display: swap` 生效 |
-| `ThirdParties` | 触发：Cloudflare CDN（最高 104.5 kB）+ GitHub 头像（27.1 kB） | **已关闭**（全站外部请求为 0） | — | 字体与头像均已自托管 |
-| `Viewport` | 触发：`NO_NAVIGATION` 缺失优化 viewport 声明（潜在 300ms 点击延迟） | **导航后已消除**（`NAVIGATION_0`/`NAVIGATION_1` 均无此告警） | — | `BaseLayout` 含 `width=device-width,initial-scale=1,viewport-fit=cover` |
-| `ImageDelivery` | 触发：`/about/` 头像与横幅可省 46.6 kB | **仍触发（降幅明显）**：`/about/` 可省降至 **30.4 kB**（移动）/ **29.4 kB**（桌面） | — | 已移除外部 360×360 头像；保留横幅高清尺寸待阶段 4 按需评估 |
-| `CLSCulprits` | 触发：交互期搜索弹窗 `CLS 0.2329` | **已关闭**（修复后交互 `CLS 0.00`；桌面文章仅 0.00 记录） | — | 3.3 改为顶部锚定 `.ds-dialog--wide` 并独立提升 `.ds-spinner` 合成层后彻底归零 |
-| `INPBreakdown` | 触发：移动端 `pointerdown` 峰值 `230 ms`（Presentation delay 224 ms） | **达标**：三次实测 `187 ms` / `153 ms` / `192 ms`（全量 ≤ 200 ms） | — | 阶段 4 替换多层背景与模糊面板后继续复测 |
-| `ForcedReflow` | 触发：文章页异步 Mermaid `addHtmlSpan` 重排 175 ms | 保留（异步 Mermaid 重排降至 **147 ms**） | — | 按需加载第三方图表库渲染，首屏非阻塞 |
-| `DOMSize` | 触发：首页 384 节点（标签区 74 子项），layout update 378 ms | 保留（首页 379 节点；文章页 `content-visibility: auto` 将首屏布局降至 804 节点 / 597 ms） | — | 3.3 已对长文离屏块级内容启用 `content-visibility: auto` |
+| `RenderBlocking` | 触发：`cdnjs` `fira_code.min.css` + `BaseLayout.css`（移动预计可省 1074–1767 ms） | **已收缩**：仅本地 `BaseLayout.css`（移动预计可省 476–512 ms；桌面 0 ms） | **可控**：仅本地 `BaseLayout.css`（16.5 KB gzip，移动 549–555 ms；桌面 0 ms） | 外部字体 CDN 阻塞已完全消除 |
+| `FontDisplay` | 触发：文章页 `FiraCode-Regular.woff2` `font-display: auto`（预计可省 2405 ms） | **已关闭**（未再触发） | **已关闭**（未再触发） | `@fontsource/fira-code` 与 `m-plus-rounded-1c` `swap` 生效 |
+| `ThirdParties` | 触发：Cloudflare CDN（最高 104.5 kB）+ GitHub 头像（27.1 kB） | **已关闭**（全站外部请求为 0） | **已关闭**（全站外部界面请求为 0） | 字体、头像与 BA 素材均自托管 |
+| `Viewport` | 触发：`NO_NAVIGATION` 缺失优化 viewport 声明（潜在 300ms 点击延迟） | **导航后已消除**（`NAVIGATION_0`/`NAVIGATION_1` 均无此告警） | **导航后已消除**（估算点击延迟 savings `0 ms`） | `BaseLayout` 含 `width=device-width,initial-scale=1,viewport-fit=cover` |
+| `ImageDelivery` | 触发：`/about/` 头像与横幅可省 46.6 kB | **仍触发（降幅明显）**：`/about/` 可省降至 **30.4 kB**（移动）/ **29.4 kB**（桌面） | 触发：`site-title.png` 2x 754×397 提示可省 55.4 kB（FCP/LCP savings 0 ms） | 2x 品牌标保留高清 Retina 清晰度，总图 86,467 B 远小于 120 KB 预算 |
+| `CLSCulprits` | 触发：交互期搜索弹窗 `CLS 0.2329` | **已关闭**（修复后交互 `CLS 0.00`；桌面文章仅 0.00 记录） | 加载期 **0.00**；交互期 **0.09**（在 `≤ 0.1` 预算内，来源 `::after` `ds-spin` 提示） | 加载 CLS 稳居 0.00；交互期已补充 `backface-visibility: hidden` |
+| `INPBreakdown` | 触发：移动端 `pointerdown` 峰值 `230 ms`（Presentation delay 224 ms） | **达标**：三次实测 `187 ms` / `153 ms` / `192 ms`（全量 ≤ 200 ms） | 实测 `212 ms`（优化 `dialog-controller` 重排顺序后单次 `216 ms`） | 已优化 `dialog-controller.ts` 与 `base.css` 去除同步重排；桌面交互顺畅 |
+| `ForcedReflow` | 触发：文章页异步 Mermaid `addHtmlSpan` 重排 175 ms | 保留（异步 Mermaid 重排降至 **147 ms**） | 保留：文章页异步 Mermaid 215 ms | 按需加载第三方图表库渲染，不阻塞首屏 |
+| `DOMSize` | 触发：首页 384 节点（标签区 74 子项），layout update 378 ms | 保留（首页 379 节点；文章页 `content-visibility: auto` 将首屏布局降至 804 节点 / 597 ms） | 首页 704 节点 / layout **345 ms**；文章页 **648 首屏节点 / 350 ms** | `content-visibility: auto` 使长文首屏布局较改造前显著降低 |
 
 ---
 
@@ -205,5 +205,37 @@
 | `desktop-article`（3.3 后） | 249 ms / 0.00 | 229 ms / 0.00 | 183 ms / 0.00 | **229 ms**（5 + 224） | **0.00** | 初始 9 / 全部 23（0） | `.tmp/performance/refactored/desktop-article.json` |
 | `desktop-about` | 144 ms / 0.00 | 152 ms / 0.00 | 105 ms / 0.00 | **144 ms**（4 + 139） | **0.00** | 10（0） | `.tmp/performance/refactored/desktop-about.json` |
 | `mobile-interaction`（3.3 后） | 187 ms / 0.00 | 153 ms / 0.00 | 192 ms / 0.00 | **187 ms**（峰值 **192 ms** ≤ 200ms） | **0.00** | 仅搜索 `"缓存"` 后懒加载索引与 FlexSearch | `.tmp/performance/refactored/mobile-interaction.json` |
+
+---
+
+## 9. 阶段 5 最终性能与资源预算验收明细（Task 5.8）
+
+> 记录文件：`.tmp/performance/final/summary.json`。说明：阶段 4 快速复核已按用户指令跳过；桌面端 `/about/` 与交互多次重复采集亦按用户指令精简，核心预算项均已实测验证。
+
+### 9.1 最终 `dist/` 产物体积与资源传输核对
+
+| 资源项 | 实测大小（原始 / gzip） | 预算要求 | 结论 |
+| --- | --- | --- | --- |
+| 初始 CSS（`BaseLayout.css`） | 74,366 B / **16,882 B（16.5 KB）** | ≤ 30 KB gzip | 达标 |
+| 首页 `/` 初始 JS（含共享块） | `GlobalSearch` 2,840 B + `BaseLayout` 2,745 B + `dialog-controller` 741 B + `preload-helper` 704 B = **7,030 B（6.9 KB）** | ≤ 60 KB gzip | 达标 |
+| 文章页 `/posts/Nextjs.../` 初始 JS | 7,030 B + `ArticleView` 981 B = **8,011 B（7.8 KB）** | ≤ 60 KB gzip | 达标 |
+| 首页背景纹理外链图片（3 张） | `Scenario_Bg` 10,038 B + `UITex_BGPoliLight_1` 10,062 B + `UITex_BGPoliLight_4` 10,088 B = **30,188 B（29.5 KB）** | ≤ 40 KB | 达标（较基线降 **97.9%**） |
+| 首页首屏图片总传输 | 30,188 B + `site-title.png` 56,279 B = **86,467 B（84.4 KB）** | ≤ 120 KB | 达标 |
+| 界面资源外部域名请求 | **0**（`/`, `/about/`, `/posts/.../`, `/music/` 全同源） | 0 | 达标 |
+| 按需加载分包 | `flexsearch` + `search-index.json`、`mermaid`、`ba-click-fx` 均不出现在首页初始请求 | 不得提前加载 | 达标（已由 E2E 与网络核对） |
+
+### 9.2 最终采样明细（移动端 3 次取中位数 + 桌面端快速点检）
+
+| 场景 | 采样结果 | 中位数 / 实测 LCP | CLS | 请求数（外部请求） | 控制台状态 |
+| --- | --- | --- | --- | --- | --- |
+| `mobile-home`（`/`） | Run1 2058 ms / Run2 2027 ms / Run3 2050 ms | **2050 ms**（564 + 1485） | **0.00** | 13（0 外部） | 0 错误 |
+| `mobile-article`（`/posts/Nextjs.../`） | Run1 2118 ms / Run2 2190 ms / Run3 2124 ms | **2124 ms**（565 + 1559） | **0.00** | 30（0 外部，含按需 Mermaid） | 仅预期 `/api/summary` 404 |
+| `mobile-about`（`/about/`） | Run1 2070 ms / Run2 2026 ms / Run3 1980 ms | **2026 ms**（565 + 1461） | **0.00** | 17（0 外部） | 0 错误 |
+| `desktop-home`（`/`） | 单次点检 132 ms（TTFB 5 + Render 127） | **132 ms** | **0.00** | — | 0 错误 |
+| `desktop-article`（`/posts/Nextjs.../`） | 单次点检 152 ms（TTFB 7 + Render 145） | **152 ms** | **0.00** | — | 仅预期 `/api/summary` 404 |
+| `mobile-interaction`（4x CPU） | 优化前 `212 ms / CLS 0.09`；优化 [dialog-controller.ts](file:///e:/astro-blog/src/features/overlays/dialog-controller.ts) 后 `216 ms / CLS 0.09` | **212–216 ms** | **0.09** | 搜索/光效均为交互后按需加载 | 0 JS 脚本错误 |
+
+- **关键调优结论**：在 `prose.css` 一度为绕过 `axe` 离屏测试误报而排除列表的 `content-visibility: auto` 时，`mobile-article` 首屏节点增至 2340 个（Layout 936 ms），LCP 升至 2703 ms；恢复列表/引用的 `content-visibility: auto` 并将 `a11y.e2e.test.ts` 改为滚屏触发尺寸缓存后，文章页首屏布局回落至 **648 节点 / 350 ms**，LCP 回到 **2124 ms**（`-404 ms` vs 基线，预算内）。
+
 
 

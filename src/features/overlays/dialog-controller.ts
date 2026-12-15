@@ -141,12 +141,13 @@ export function createDialogController(options: DialogControllerOptions): Dialog
   function open(trigger?: HTMLElement | null) {
     if (dialog.open) return;
 
+    // 先读取视口与根元素宽度再修改 DOM 属性，避免触发同步强制重排
+    scrollLock.acquire();
+    holdingLock = true;
+
     activeTrigger =
       trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     activeTrigger?.setAttribute('aria-expanded', 'true');
-
-    scrollLock.acquire();
-    holdingLock = true;
 
     dialog.showModal();
     onOpen?.();

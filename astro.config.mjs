@@ -49,6 +49,18 @@ export default defineConfig({
     rehypePlugins: [
       rehypeSlug,
       [rehypeAutolinkHeadings, { behavior: 'append' }],
+      () => (tree) => {
+        const visit = (node) => {
+          if (!node || typeof node !== 'object') return;
+          if (node.type === 'element' && node.tagName === 'table') {
+            node.properties = { ...(node.properties ?? {}), tabIndex: 0 };
+          }
+          if (Array.isArray(node.children)) {
+            for (const child of node.children) visit(child);
+          }
+        };
+        visit(tree);
+      },
     ],
   },
   integrations: [

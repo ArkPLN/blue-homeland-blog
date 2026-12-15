@@ -19,6 +19,7 @@
     touch-action: manipulation;
     transition: transform var(--ds-motion-press) var(--ease-press),
       background-color var(--ds-motion-fast) var(--ease-standard),
+      color var(--ds-motion-fast) var(--ease-standard),
       border-color var(--ds-motion-fast) var(--ease-standard);
   }
 
@@ -110,6 +111,7 @@
     touch-action: manipulation;
     transition: transform var(--ds-motion-press) var(--ease-press),
       background-color var(--ds-motion-fast) var(--ease-standard),
+      color var(--ds-motion-fast) var(--ease-standard),
       border-color var(--ds-motion-fast) var(--ease-standard);
   }
 
