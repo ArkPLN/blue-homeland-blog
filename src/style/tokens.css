@@ -1,0 +1,224 @@
+:root {
+  color-scheme: light;
+
+  /* 参考原语（仅限 tokens.css 内部映射，不在组件/模板中直接引用） */
+  --ds-ref-canvas: #eaf4fb;
+  --ds-ref-shell: #b7e0f6;
+  --ds-ref-white: #ffffff;
+  --ds-ref-surface-2: #f4f9fd;
+  --ds-ref-surface-3: #e7f2fa;
+  --ds-ref-popup: #f0f0f0;
+  --ds-ref-sidebar: #c5eafb;
+  --ds-ref-topbar-dark: #f0f6fb;
+  --ds-ref-ink: #2d4664;
+  --ds-ref-ink-secondary: #3f556c;
+  --ds-ref-ink-muted: #566b7f;
+  --ds-ref-navy: #2d4c72;
+  --ds-ref-bluegray: #466397;
+  --ds-ref-cyan: #72daff;
+  --ds-ref-pale: #eaf4ff;
+  --ds-ref-yellow: #ffd340;
+  --ds-ref-yellow-line: #ffee00;
+  --ds-ref-button-ink: #17324f;
+  --ds-ref-hover-primary: #5ccff7;
+  --ds-ref-hover-pale: #d9ecff;
+  --ds-ref-hover-white: #f1f7fd;
+  --ds-ref-hover-yellow: #f5c72e;
+  --ds-ref-border: #d4e2eb;
+  --ds-ref-border-strong: #9cb9cc;
+  --ds-ref-link: #166a96;
+  --ds-ref-link-hover: #0f557c;
+  --ds-ref-red-700: #9b2c2c;
+  --ds-ref-red-600: #a33b3b;
+  --ds-ref-red-200: #ffb4b4;
+  --ds-ref-red-300: #e58b8b;
+  --ds-ref-disabled-surface: #dce3e9;
+  --ds-ref-disabled-ink: #5e7183;
+  --ds-ref-black: #000000;
+
+  /* 语义颜色令牌（浅色主题） */
+  --ds-color-canvas: var(--ds-ref-canvas);
+  --ds-color-shell: var(--ds-ref-shell);
+  --ds-color-surface-1: var(--ds-ref-white);
+  --ds-color-surface-2: var(--ds-ref-surface-2);
+  --ds-color-surface-3: var(--ds-ref-surface-3);
+  --ds-color-surface-solid: var(--ds-ref-white);
+  --ds-color-popup: var(--ds-ref-popup);
+  --ds-color-sidebar: var(--ds-ref-sidebar);
+  --ds-color-topbar: var(--ds-ref-white);
+  --ds-color-topbar-ink: var(--ds-ref-ink);
+  --ds-color-ink: var(--ds-ref-ink);
+  --ds-color-ink-secondary: var(--ds-ref-ink-secondary);
+  --ds-color-ink-muted: var(--ds-ref-ink-muted);
+  --ds-color-structure: var(--ds-ref-navy);
+  --ds-color-icon: var(--ds-ref-bluegray);
+  --ds-color-action: var(--ds-ref-cyan);
+  --ds-color-fill-pale: var(--ds-ref-pale);
+  --ds-color-fill-white: var(--ds-ref-white);
+  --ds-color-fill-confirm: var(--ds-ref-yellow);
+  --ds-color-accent-line: var(--ds-ref-yellow-line);
+  --ds-color-on-fill: var(--ds-ref-button-ink);
+  --ds-color-action-hover: var(--ds-ref-hover-primary);
+  --ds-color-fill-pale-hover: var(--ds-ref-hover-pale);
+  --ds-color-fill-white-hover: var(--ds-ref-hover-white);
+  --ds-color-fill-confirm-hover: var(--ds-ref-hover-yellow);
+  --ds-color-line: var(--ds-ref-border);
+  --ds-color-line-strong: var(--ds-ref-border-strong);
+  --ds-color-link: var(--ds-ref-link);
+  --ds-color-link-hover: var(--ds-ref-link-hover);
+  --ds-color-focus: var(--ds-ref-navy);
+  --ds-color-danger: var(--ds-ref-red-700);
+  --ds-color-danger-line: var(--ds-ref-red-600);
+  --ds-color-disabled-surface: var(--ds-ref-disabled-surface);
+  --ds-color-disabled-ink: var(--ds-ref-disabled-ink);
+  --ds-color-scrim: rgba(0, 0, 0, 0.498);
+  --ds-color-selection: rgba(114, 218, 255, 0.32);
+
+  /* 组件级衍生语义令牌（仅供 components/*.css 与 prose.css 使用） */
+  --ds-color-topbar-border: #d4e2eb;
+  --ds-color-topbar-control-hover: #eaf4ff;
+  --ds-color-topbar-mask-solid: var(--ds-ref-black);
+  --ds-color-bottom-nav-bg: #fffffff2;
+  --ds-color-bottom-nav-border: #cfe4f0;
+  --ds-color-bottom-nav-line: rgba(114, 218, 255, 0.533);
+  --ds-color-backdrop-band-a: rgba(255, 255, 255, 0.533);
+  --ds-color-backdrop-band-b: rgba(255, 255, 255, 0.27);
+  --ds-color-brand-soft: rgba(114, 218, 255, 0.16);
+  --ds-color-brand-ring: rgba(114, 218, 255, 0.28);
+  --ds-color-brand-border-hover: var(--ds-ref-cyan);
+  --ds-color-ghost-hover: rgba(114, 218, 255, 0.12);
+  --ds-color-tag-ink: var(--ds-ref-ink-secondary);
+  --ds-color-tag-soft: var(--ds-ref-surface-3);
+  --ds-color-tag-active-border: var(--ds-ref-cyan);
+  --ds-color-tag-active-bg: var(--ds-ref-cyan);
+  --ds-color-tag-hover-border: var(--ds-ref-cyan);
+  --ds-color-tag-hover-bg: var(--ds-ref-pale);
+  --ds-color-badge-ink: var(--ds-ref-white);
+  --ds-color-dialog-border: rgba(255, 255, 255, 0.68);
+  --ds-color-dialog-header-bg: #eef3f4;
+  --ds-color-dialog-header-line: #d7dfe2;
+  --ds-color-switch-off-bg: #c9d5dd;
+  --ds-color-switch-off-border: #b7c6cf;
+  --ds-color-switch-on-start: #8ce9ff;
+  --ds-color-switch-on-end: #3fbdec;
+  --ds-color-switch-on-border: #4cb9df;
+  --ds-color-switch-thumb: var(--ds-ref-white);
+  --ds-color-code-bg: #0f2136;
+  --ds-color-code-text: #edf7ff;
+  --ds-color-code-border: #294864;
+  --ds-color-code-inset: rgba(255, 255, 255, 0.06);
+  --ds-color-inline-code-bg: var(--ds-ref-surface-3);
+  --ds-color-inline-code-text: var(--ds-ref-ink);
+  --ds-color-usage-code-bg: var(--ds-ref-surface-3);
+  --ds-color-avatar-border: var(--ds-ref-white);
+
+  /* 阴影令牌 */
+  --ds-shadow-low: 0 2px 6px rgba(45, 76, 114, 0.08);
+  --ds-shadow-hover: 0 8px 20px rgba(45, 76, 114, 0.14);
+  --ds-shadow-dialog: 0 18px 48px rgba(23, 43, 64, 0.24);
+  --ds-shadow-focus: 0 0 0 3px rgba(114, 218, 255, 0.28);
+  --ds-shadow-topbar: 0 3px 8px rgba(45, 76, 114, 0.06);
+
+  /* 背景呼吸变量 */
+  --ds-bg-breathe-min: 0.2;
+  --ds-bg-breathe-max: 0.5;
+
+  /* 布局与间距刻度 */
+  --ds-space-1: 0.25rem;
+  --ds-space-2: 0.5rem;
+  --ds-space-3: 0.75rem;
+  --ds-space-4: 1rem;
+  --ds-space-6: 1.5rem;
+  --ds-space-8: 2rem;
+  --ds-space-12: 3rem;
+  --ds-space-16: 4rem;
+
+  --ds-layout-topbar-mobile: 60px;
+  --ds-layout-topbar: 72px;
+  --ds-layout-sidebar: 280px;
+  --ds-layout-toc: 220px;
+  --ds-layout-bottom-nav: 78px;
+  --ds-ai-summary-min-mobile: 184px;
+  --ds-ai-summary-min: 160px;
+
+  /* 兼容 sonnet.css 引用 */
+  --header-height: var(--ds-layout-topbar-mobile);
+
+  /* 动效时长与层级 */
+  --ds-motion-fast: 120ms;
+  --ds-motion-press: 167ms;
+  --ds-motion-base: 180ms;
+  --ds-motion-slow: 333ms;
+  --ds-motion-scene: 600ms;
+
+  --ds-z-backdrop: -1;
+  --ds-z-sidebar: 30;
+  --ds-z-header: 40;
+  --ds-z-bottom-nav: 60;
+  --ds-z-skip-link: 100;
+  --ds-z-fx: 2147483647;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-height: var(--ds-layout-topbar);
+  }
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --ds-color-canvas: #08182b;
+  --ds-color-shell: #08182b;
+  --ds-color-surface-1: #10263f;
+  --ds-color-surface-2: #132b45;
+  --ds-color-surface-3: #1a3653;
+  --ds-color-surface-solid: #10263f;
+  --ds-color-popup: #132b45;
+  --ds-color-sidebar: #0e2138;
+  --ds-color-topbar: var(--ds-ref-topbar-dark);
+  --ds-color-topbar-ink: var(--ds-ref-ink);
+  --ds-color-ink: #edf7ff;
+  --ds-color-ink-secondary: #c3d8ea;
+  --ds-color-ink-muted: #9ab6cd;
+  --ds-color-structure: #9cc9e8;
+  --ds-color-icon: #7ea8d2;
+  --ds-color-line: #294864;
+  --ds-color-line-strong: #3b6288;
+  --ds-color-link: #8fe4ff;
+  --ds-color-link-hover: #c2f1ff;
+  --ds-color-focus: #8fe4ff;
+  --ds-color-danger: var(--ds-ref-red-200);
+  --ds-color-danger-line: var(--ds-ref-red-300);
+  --ds-color-disabled-surface: #263c54;
+  --ds-color-disabled-ink: #7b93aa;
+  --ds-color-scrim: rgba(0, 0, 0, 0.6);
+  --ds-color-selection: rgba(114, 218, 255, 0.28);
+
+  --ds-color-topbar-border: #c5daea;
+  --ds-color-bottom-nav-bg: #122740f2;
+  --ds-color-bottom-nav-border: #294864;
+  --ds-color-backdrop-band-a: rgba(143, 228, 255, 0.16);
+  --ds-color-backdrop-band-b: rgba(143, 228, 255, 0.08);
+  --ds-color-brand-soft: rgba(114, 218, 255, 0.16);
+  --ds-color-tag-ink: #c3d8ea;
+  --ds-color-tag-soft: #1a3653;
+  --ds-color-badge-ink: #08182b;
+  --ds-color-dialog-border: #294864;
+  --ds-color-dialog-header-bg: #10263f;
+  --ds-color-dialog-header-line: #294864;
+  --ds-color-switch-off-bg: #3a536a;
+  --ds-color-switch-off-border: #4a657d;
+  --ds-color-code-bg: #071424;
+  --ds-color-code-border: #294864;
+  --ds-color-inline-code-bg: #1a3653;
+  --ds-color-inline-code-text: #edf7ff;
+  --ds-color-usage-code-bg: #1a3653;
+
+  --ds-shadow-low: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --ds-shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.38);
+  --ds-shadow-dialog: 0 20px 52px rgba(0, 0, 0, 0.5);
+
+  --ds-bg-breathe-min: 0.12;
+  --ds-bg-breathe-max: 0.32;
+}

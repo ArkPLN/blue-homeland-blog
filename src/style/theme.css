@@ -1,0 +1,199 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
+  --breakpoint-*: initial;
+  --container-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --aspect-*: initial;
+  --perspective-*: initial;
+
+  --font-display: "M PLUS Rounded 1c", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --font-mono: "Fira Code", "Cascadia Code", Consolas, monospace;
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.4;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
+  --text-button: 0.9375rem;
+  --text-button--line-height: 1.2;
+  --text-ui: 1rem;
+  --text-ui--line-height: 1.6;
+  --text-article: 1.0625rem;
+  --text-article--line-height: 1.85;
+  --text-card: 1.0625rem;
+  --text-card--line-height: 1.4;
+  --text-code: 0.875rem;
+  --text-code--line-height: 1.65;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.3;
+  --text-h3-lg: 1.25rem;
+  --text-h3-lg--line-height: 1.3;
+  --text-h2: 1.3125rem;
+  --text-h2--line-height: 1.3;
+  --text-h2-lg: 1.5rem;
+  --text-h2-lg--line-height: 1.3;
+  --text-page: 1.625rem;
+  --text-page--line-height: 1.3;
+  --text-page-lg: 2rem;
+  --text-page-lg--line-height: 1.3;
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 1.3;
+  --text-h1-lg: 2.25rem;
+  --text-h1-lg--line-height: 1.3;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800;
+
+  --tracking-title: -0.03em;
+  --tracking-card: -0.025em;
+  --tracking-label: 0.08em;
+  --tracking-normal: 0em;
+
+  --leading-title: 1.3;
+  --leading-ui: 1.6;
+  --leading-small: 1.4;
+  --leading-article: 1.85;
+  --leading-card: 1.4;
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --container-main: 70rem;
+  --container-music: 90rem;
+  --container-toc: 13.75rem;
+  --container-dialog-sm: 35rem;
+  --container-dialog-lg: 67.5rem;
+
+  --radius-control: 0.375rem;
+  --radius-card: 0.625rem;
+  --radius-dialog: 0.75rem;
+  --radius-pill: 999px;
+
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.42, 0.34, 0.12, 1);
+
+  --animate-backdrop-breathe: ds-backdrop-breathe 1.25s linear infinite alternate;
+  --animate-popup-enter: ds-popup-enter 333ms ease-out;
+  --animate-spinner: ds-spin 0.8s linear infinite;
+
+  @keyframes ds-backdrop-breathe {
+    from {
+      opacity: var(--ds-bg-breathe-min);
+    }
+    to {
+      opacity: var(--ds-bg-breathe-max);
+    }
+  }
+
+  @keyframes ds-popup-enter {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scaleY(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes ds-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--ds-color-canvas);
+  --color-shell: var(--ds-color-shell);
+  --color-surface-1: var(--ds-color-surface-1);
+  --color-surface-2: var(--ds-color-surface-2);
+  --color-surface-3: var(--ds-color-surface-3);
+  --color-popup: var(--ds-color-popup);
+  --color-sidebar: var(--ds-color-sidebar);
+  --color-topbar: var(--ds-color-topbar);
+  --color-topbar-ink: var(--ds-color-topbar-ink);
+  --color-ink: var(--ds-color-ink);
+  --color-ink-secondary: var(--ds-color-ink-secondary);
+  --color-ink-muted: var(--ds-color-ink-muted);
+  --color-structure: var(--ds-color-structure);
+  --color-icon: var(--ds-color-icon);
+  --color-action: var(--ds-color-action);
+  --color-fill-pale: var(--ds-color-fill-pale);
+  --color-fill-white: var(--ds-color-fill-white);
+  --color-fill-confirm: var(--ds-color-fill-confirm);
+  --color-accent-line: var(--ds-color-accent-line);
+  --color-on-fill: var(--ds-color-on-fill);
+  --color-action-hover: var(--ds-color-action-hover);
+  --color-fill-pale-hover: var(--ds-color-fill-pale-hover);
+  --color-fill-white-hover: var(--ds-color-fill-white-hover);
+  --color-fill-confirm-hover: var(--ds-color-fill-confirm-hover);
+  --color-line: var(--ds-color-line);
+  --color-line-strong: var(--ds-color-line-strong);
+  --color-link: var(--ds-color-link);
+  --color-link-hover: var(--ds-color-link-hover);
+  --color-focus: var(--ds-color-focus);
+  --color-danger: var(--ds-color-danger);
+  --color-danger-line: var(--ds-color-danger-line);
+  --color-disabled-surface: var(--ds-color-disabled-surface);
+  --color-disabled-ink: var(--ds-color-disabled-ink);
+  --color-scrim: var(--ds-color-scrim);
+  --color-selection: var(--ds-color-selection);
+
+  --shadow-low: var(--ds-shadow-low);
+  --shadow-hover: var(--ds-shadow-hover);
+  --shadow-dialog: var(--ds-shadow-dialog);
+}
+
+@utility focus-ring {
+  outline: 3px solid var(--ds-color-focus);
+  outline-offset: 3px;
+}
+
+@utility focus-ring-compact {
+  outline: 3px solid var(--ds-color-focus);
+  outline-offset: 2px;
+}
+
+@utility pt-header-safe {
+  padding-top: calc(var(--ds-layout-topbar-mobile) + env(safe-area-inset-top));
+  @media (min-width: 64rem) {
+    padding-top: calc(var(--ds-layout-topbar) + env(safe-area-inset-top));
+  }
+}
+
+@utility scroll-mt-anchor {
+  scroll-margin-top: calc(var(--ds-layout-topbar-mobile) + env(safe-area-inset-top) + 24px);
+  @media (min-width: 64rem) {
+    scroll-margin-top: calc(var(--ds-layout-topbar) + env(safe-area-inset-top) + 24px);
+  }
+}
+
+@utility pb-nav-safe {
+  padding-bottom: calc(var(--ds-layout-bottom-nav) + env(safe-area-inset-bottom) + 24px);
+  @media (min-width: 64rem) {
+    padding-bottom: var(--ds-space-8);
+  }
+}

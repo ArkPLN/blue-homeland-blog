@@ -1,6 +1,13 @@
 ---
 import '../style/index.css';
+import rounded700 from '@fontsource/m-plus-rounded-1c/files/m-plus-rounded-1c-latin-700-normal.woff2?url';
+import rounded800 from '@fontsource/m-plus-rounded-1c/files/m-plus-rounded-1c-latin-800-normal.woff2?url';
+import AppearanceDialog from '../components/AppearanceDialog.astro';
+import MobileBottomNav from '../components/MobileBottomNav.astro';
+import MobileNavDialog from '../components/MobileNavDialog.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import SidebarNav from '../components/SidebarNav.astro';
+import { getAllPosts, groupPostsByCategory, groupPostsByTag } from '../lib/posts';
 
 interface Props {
   title: string;
@@ -10,6 +17,10 @@ interface Props {
   ogImage?: string;
   keywords?: string;
   siteHeaderProps?: { showHomeLink?: boolean; showAboutLink?: boolean };
+  showSidebar?: boolean;
+  activeCategory?: string | null;
+  activeTag?: string | null;
+  backdropVariant?: 'home' | 'page' | 'none';
 }
 
 const {
@@ -20,43 +31,54 @@ const {
   ogImage,
   keywords,
   siteHeaderProps,
+  showSidebar = true,
+  activeCategory = null,
+  activeTag = null,
+  backdropVariant = 'page',
 } = Astro.props;
 
 const resolvedOgImage =
   ogImage ?? new URL('/image/BG_View_Sky2.webp', Astro.site ?? 'https://arkpln.netlify.app').toString();
+
+const allPosts = await getAllPosts();
+const categoryEntries = [...groupPostsByCategory(allPosts).entries()];
+const tagEntries = [...groupPostsByTag(allPosts).entries()];
 
 const themeScript = `
 (function () {
   try {
     var stored = localStorage.getItem('theme');
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = stored ? stored === 'dark' : prefersDark;
-    if (isDark) document.documentElement.classList.add('dark');
+    var isDark = stored === 'dark' ? true : stored === 'light' ? false : prefersDark;
+    var root = document.documentElement;
+    if (isDark) root.classList.add('dark');
+    root.style.colorScheme = isDark ? 'dark' : 'light';
+    if (localStorage.getItem('ba-bg-motion') === 'off') {
+      root.dataset.bgMotion = 'off';
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', isDark ? '#F0F6FB' : '#FFFFFF');
+    }
   } catch (e) {}
 })();
 `;
 ---
 
-<html lang="zh-CN">
+<html lang="zh-CN" class="ba-theme">
   <head>
     <meta charset="utf-8" />
+    <meta name="theme-color" content="#FFFFFF" />
     <script is:inline set:html={themeScript} />
+    <link rel="preload" as="font" type="font/woff2" href={rounded700} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={rounded800} crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/fira_code.min.css"
-      integrity="sha512-MbysAYimH1hH2xYzkkMHB6MqxBqfP0megxsCLknbYqHVwXTCg9IqHbk+ZP/vnhO8UEW6PaXAkKe2vQ+SWACxxA=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
     <meta name="author" content="ArkPLN" />
     {keywords ? <meta name="keywords" content={keywords} /> : null}
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
-    <meta name="theme-color" content="#38bdf8" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -75,8 +97,55 @@ const themeScript = `
     <meta name="twitter:image" content={resolvedOgImage} />
     <slot name="head" />
   </head>
-  <body class="min-h-screen">
+  <body>
+    <a href="#main-content" class="ds-skip-link">跳到正文</a>
+
+    {backdropVariant !== 'none' ? <div class="ds-shell-backdrop" aria-hidden="true"></div> : null}
+
     <SiteHeader {...siteHeaderProps} />
-    <slot />
+
+    {
+      backdropVariant === 'none' ? (
+        <main id="main-content" tabindex="-1" class="ds-main">
+          <slot />
+        </main>
+      ) : (
+        <div class="pt-header-safe pb-nav-safe">
+          {
+            showSidebar ? (
+              <aside class="ds-sidebar">
+                <SidebarNav
+                  categoryEntries={categoryEntries}
+                  tagEntries={tagEntries}
+                  activeCategory={activeCategory}
+                  activeTag={activeTag}
+                />
+              </aside>
+            ) : null
+          }
+          <main
+            id="main-content"
+            tabindex="-1"
+            class={showSidebar ? 'ds-main ds-main--with-sidebar' : 'ds-main'}
+          >
+            <slot />
+          </main>
+        </div>
+      )
+    }
+
+    <MobileBottomNav activeCategory={activeCategory} activeTag={activeTag} />
+    <MobileNavDialog
+      categoryEntries={categoryEntries}
+      tagEntries={tagEntries}
+      activeCategory={activeCategory}
+      activeTag={activeTag}
+    />
+    <AppearanceDialog />
+
+    <script>
+      import { initShellAppearance } from '../features/appearance/controller';
+      initShellAppearance();
+    </script>
   </body>
 </html>

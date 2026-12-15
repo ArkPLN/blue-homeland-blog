@@ -1,0 +1,112 @@
+---
+import { X } from '@lucide/astro';
+---
+
+<dialog
+  id="appearance-dialog"
+  data-appearance-dialog
+  class="ds-dialog"
+  aria-labelledby="appearance-dialog-title"
+>
+  <div class="ds-dialog__header">
+    <div class="ds-dialog__header-row">
+      <span aria-hidden="true"></span>
+      <div class="ds-dialog__title-wrap">
+        <h2 id="appearance-dialog-title" class="ds-dialog__title ds-dialog__title--lined text-h2 font-bold">
+          外观设置
+        </h2>
+      </div>
+      <button
+        type="button"
+        data-appearance-close
+        class="ds-dialog__close justify-self-end"
+        aria-label="关闭外观设置"
+      >
+        <X size={20} aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <div class="ds-dialog__body space-y-4">
+    <fieldset class="ds-fieldset">
+      <legend class="ds-fieldset__legend">主题模式</legend>
+      <div class="ds-segmented mt-3">
+        <label class="ds-segmented__option">
+          <input type="radio" name="theme-mode" value="system" class="sr-only" checked />
+          <span>跟随系统</span>
+        </label>
+        <label class="ds-segmented__option">
+          <input type="radio" name="theme-mode" value="light" class="sr-only" />
+          <span>浅色</span>
+        </label>
+        <label class="ds-segmented__option">
+          <input type="radio" name="theme-mode" value="dark" class="sr-only" />
+          <span>深色</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="ds-fieldset">
+      <legend class="ds-fieldset__legend">动态效果</legend>
+      <div class="mt-2 space-y-3">
+        <div class="ds-switch-row">
+          <div class="min-w-0">
+            <label for="switch-click-fx" class="block text-ui font-bold text-ink">点击光效</label>
+            <p id="appearance-click-fx-desc" class="text-meta text-ink-muted">
+              点击页面或按住指针拖动时显示。
+            </p>
+          </div>
+          <label class="ds-switch">
+            <input
+              id="switch-click-fx"
+              type="checkbox"
+              role="switch"
+              class="sr-only"
+              data-click-fx-switch
+              checked
+              aria-checked="true"
+              aria-describedby="appearance-click-fx-desc"
+            />
+            <span class="ds-switch__track" aria-hidden="true">
+              <span class="ds-switch__thumb"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ds-switch-row">
+          <div class="min-w-0">
+            <label for="switch-bg-motion" class="block text-ui font-bold text-ink">背景动画</label>
+            <p id="appearance-bg-motion-desc" class="text-meta text-ink-muted">
+              页面背景几何纹理的明暗变化。
+            </p>
+          </div>
+          <label class="ds-switch">
+            <input
+              id="switch-bg-motion"
+              type="checkbox"
+              role="switch"
+              class="sr-only"
+              data-bg-motion-switch
+              checked
+              aria-checked="true"
+              aria-describedby="appearance-bg-motion-desc"
+            />
+            <span class="ds-switch__track" aria-hidden="true">
+              <span class="ds-switch__thumb"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <p id="appearance-reduced-motion-note" data-reduced-motion-note class="ds-alert-note mt-3" hidden>
+        系统已开启减少动态效果，动态效果暂时停用。
+      </p>
+    </fieldset>
+  </div>
+
+  <div class="ds-dialog__footer">
+    <button type="button" data-appearance-done class="ds-btn ds-btn--confirm">
+      完成
+    </button>
+  </div>
+</dialog>

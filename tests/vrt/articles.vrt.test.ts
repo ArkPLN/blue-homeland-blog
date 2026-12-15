@@ -16,17 +16,17 @@ const SCENARIOS = [
   {
     name: 'article-body',
     url: '/posts/%E5%A6%82%E4%BD%95%E8%AE%BE%E8%AE%A1%E4%B8%80%E4%B8%AA%E5%8F%AF%E9%9D%A0%E7%9A%84Redis%E7%BC%93%E5%AD%98%E7%B3%BB%E7%BB%9F%E2%80%94%E2%80%94%E5%BC%80%E5%8F%91%E7%BC%93%E5%AD%98%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%BF%83%E5%BE%97/',
-    selector: 'article.markdown-content',
+    selector: '[data-vrt="article-body"]',
   },
   {
     name: 'home-list',
     url: '/',
-    selector: 'article.surface-panel',
+    selector: '[data-vrt="post-list"]',
   },
   {
     name: 'category-list',
     url: '/category/frontend/',
-    selector: 'article.surface-panel',
+    selector: '[data-vrt="post-list"]',
   },
 ];
 
@@ -55,8 +55,8 @@ describe('vrt: 关键视觉面', () => {
     it(`${scenario.name} 与基线一致`, async () => {
       // 时间 chips 与动态摘要文本不参与对比
       const shot = await screenshotElement(client, `${base}${scenario.url}`, scenario.selector, [
-        '.meta-chip',
-        '.card-meta',
+        '.ds-meta-chip',
+        '.ds-card-meta',
         '[data-summary-status]',
         '[data-summary-content]',
       ]);

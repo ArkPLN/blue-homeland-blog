@@ -20,6 +20,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { readLocalImageDimensions, resolvePublicImagePath } from './local-image-dimensions.mjs';
 
 function docNameOf(file) {
   try {
@@ -32,8 +33,10 @@ function docNameOf(file) {
 }
 
 function publicImageExists(rest) {
+  const target = resolvePublicImagePath(rest);
+  if (!target) return false;
   try {
-    return fs.statSync(path.resolve('public/images', rest)).isFile();
+    return fs.statSync(target).isFile();
   } catch {
     return false;
   }
@@ -61,7 +64,8 @@ export function remarkImageCdn() {
             continue;
           }
           // 相对路径：去掉前导 ./ ./ / 等前缀，拼到 /images 或 /cdn-img 下
-          const rest = src.replace(/^\.?\/+/, '');
+          // Keystatic 等编辑器会对中文文件名做百分号编码，先解码再查源图与输出地址。
+          const rest = decodeURIComponent(src.replace(/^\.?\/+/, ''));
           if (!rest) {
             walk(child);
             continue;
@@ -70,6 +74,11 @@ export function remarkImageCdn() {
             console.warn(
               `[remark-image-cdn] 缺失源图: ${docName} 引用 ${src}，public/images/${rest} 不存在`,
             );
+          } else {
+            const dimensions = readLocalImageDimensions(rest);
+            if (dimensions) {
+              child.data = { ...(child.data ?? {}), imageDimensions: dimensions };
+            }
           }
           child.url = `${prefix}/${rest}`;
         }

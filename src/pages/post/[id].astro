@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ArticleView from '../../components/ArticleView.astro';
-import { getAllPosts, groupPostsByCategory, groupPostsByTag } from '../../lib/posts';
 import { formatPostDate } from '../../lib/post-date';
 
 export async function getStaticPaths() {
@@ -21,12 +20,6 @@ const data = entry.data;
 // 短地址页的规范地址指向 slug 页，避免分散收录权重
 const siteUrl = Astro.site ?? new URL('https://arkpln.netlify.app');
 const slugUrl = new URL(`/posts/${encodeURIComponent(entry.id)}/`, siteUrl).toString();
-
-const allPosts = await getAllPosts();
-const categories = groupPostsByCategory(allPosts);
-const tags = groupPostsByTag(allPosts);
-const categoryEntries = [...categories.entries()];
-const tagEntries = [...tags.entries()];
 
 const updatedField = data.updated ?? data.date;
 const updatedTime = formatPostDate(updatedField);
@@ -54,8 +47,6 @@ const ogImage = data.cover
   updatedTime={updatedTime}
   totalWords={totalWords}
   readingMinutes={readingMinutes}
-  categoryEntries={categoryEntries}
-  tagEntries={tagEntries}
   activeCategory={activeCategory}
   activeTag={activeTag}
   slug={entry.id}

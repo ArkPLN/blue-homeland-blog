@@ -1,9 +1,8 @@
 ---
-import SidebarNav from './SidebarNav.astro';
+import { ChevronDown } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TableOfContents from './TableOfContents.astro';
 import AiSummary from './AiSummary.astro';
-import type { PostSummary } from '../lib/posts';
 
 interface Props {
   titleText: string;
@@ -13,8 +12,6 @@ interface Props {
   updatedTime: string;
   totalWords: number;
   readingMinutes: number;
-  categoryEntries: Array<[string, PostSummary[]]>;
-  tagEntries: Array<[string, PostSummary[]]>;
   activeCategory: string | null;
   activeTag: string | null;
   slug: string;
@@ -29,13 +26,13 @@ const {
   updatedTime,
   totalWords,
   readingMinutes,
-  categoryEntries,
-  tagEntries,
   activeCategory,
   activeTag,
   slug,
   headings,
 } = Astro.props;
+
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
 ---
 
 <BaseLayout
@@ -44,50 +41,54 @@ const {
   canonical={canonical}
   ogType="article"
   ogImage={ogImage}
+  activeCategory={activeCategory}
+  activeTag={activeTag}
 >
-  <div class="post-bg-wrap" aria-hidden="true">
-    <div
-      class="post-bg-layer post-bg-light bg-cover bg-center bg-no-repeat"
-      style="background-image: url('/image/BG_View_Sky2.webp');"
-    ></div>
-    <div
-      class="post-bg-layer post-bg-dark bg-cover bg-center bg-no-repeat"
-      style="background-image: url('/image/night/BG_CommitteeRoom_Night.webp');"
-    ></div>
-    <div class="post-bg-overlay"></div>
-  </div>
-
-  <div class="pt-16">
-    <aside class="content-sidebar">
-      <SidebarNav
-        categoryEntries={categoryEntries}
-        tagEntries={tagEntries}
-        activeCategory={activeCategory}
-        activeTag={activeTag}
-      />
-    </aside>
-
-    <main class="min-h-[calc(100vh-4rem)] lg:ml-[280px]">
-      <div class="mx-auto w-full max-w-[1200px] p-4 lg:px-6 lg:py-4 xl:px-8">
-        <div class="flex gap-8">
-          <section class="min-w-0 flex-1">
-            <a href="/" class="text-link text-sm hover:underline">← 返回首页</a>
-            <h1 class="page-title mt-3 text-2xl font-bold sm:text-3xl">{titleText}</h1>
-            <div class="mt-4 flex flex-wrap gap-2 text-xs">
-              <span class="meta-chip">更新时间：{updatedTime}</span>
-              <span class="meta-chip">总字数：{totalWords}</span>
-              <span class="meta-chip">预计阅读：{readingMinutes} 分钟</span>
-            </div>
-            <AiSummary slug={slug} />
-            <article class="markdown-content surface-panel mt-4 w-full p-4 sm:p-6 md:p-8">
-              <slot />
-            </article>
-          </section>
-
-          <TableOfContents headings={headings} />
+  <div class="mx-auto w-full max-w-main px-4 py-4 md:px-6 lg:px-8">
+    <div class="flex gap-8">
+      <section class="min-w-0 flex-1">
+        <div>
+          <a href="/" class="ds-text-link inline-flex min-h-8 items-center text-small hover:underline">← 返回首页</a>
         </div>
-      </div>
-    </main>
+        <h1 class="ds-heading ds-page-title mt-3 text-h1 font-heavy tracking-title sm:text-h1-lg">{titleText}</h1>
+        <div class="mt-4 flex flex-wrap gap-2 text-meta">
+          <span class="ds-meta-chip">更新时间：{updatedTime}</span>
+          <span class="ds-meta-chip">总字数：{totalWords}</span>
+          <span class="ds-meta-chip">预计阅读：{readingMinutes} 分钟</span>
+        </div>
+        {
+          tocItems.length > 0 ? (
+            <details class="ds-mobile-toc mt-4 xl:hidden">
+              <summary class="ds-mobile-toc__summary">
+                <span>目录</span>
+                <ChevronDown size={18} class="ds-nav-chevron shrink-0" aria-hidden="true" />
+              </summary>
+              <ul class="ds-mobile-toc__list space-y-1 text-small">
+                {tocItems.map((h) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      class:list={[
+                        'ds-toc-link block border-l-2 border-transparent py-1',
+                        h.depth === 3 ? 'ml-3 pl-3' : h.depth === 4 ? 'ml-6 pl-3' : 'pl-3',
+                      ]}
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null
+        }
+        <AiSummary slug={slug} />
+        <article class="markdown-content ds-panel mt-4 w-full p-4 sm:p-6 md:p-8" data-vrt="article-body">
+          <slot />
+        </article>
+      </section>
+
+      <TableOfContents headings={headings} />
+    </div>
   </div>
 </BaseLayout>
 

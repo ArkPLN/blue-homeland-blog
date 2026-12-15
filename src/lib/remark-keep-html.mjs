@@ -25,11 +25,19 @@ export function remarkKeepImageAsHtml() {
             console.warn(`[remark-keep-html] 空 alt: ${docName} 图片 ${src}`);
           }
           const title = child.title ? ` title="${String(child.title).replace(/"/g, '&quot;')}"` : '';
+          const dims = child.data?.imageDimensions;
+          const sizeAttrs =
+            dims && typeof dims.width === 'number' && typeof dims.height === 'number'
+              ? ` width="${dims.width}" height="${dims.height}"`
+              : '';
           child.type = 'html';
-          child.value = `<img src="${src}" alt="${alt}" loading="lazy" decoding="async"${title} />`;
+          child.value = `<img src="${src}" alt="${alt}"${sizeAttrs} loading="lazy" decoding="async"${title} />`;
           delete child.url;
           delete child.alt;
           delete child.title;
+          if (child.data?.imageDimensions) {
+            delete child.data.imageDimensions;
+          }
         }
         walk(child);
       }

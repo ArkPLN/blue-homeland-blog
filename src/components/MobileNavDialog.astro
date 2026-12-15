@@ -1,0 +1,49 @@
+---
+import { X } from '@lucide/astro';
+import SidebarNav from './SidebarNav.astro';
+import type { PostSummary } from '../lib/posts';
+
+interface Props {
+  categoryEntries: Array<[string, PostSummary[]]>;
+  tagEntries: Array<[string, PostSummary[]]>;
+  activeCategory?: string | null;
+  activeTag?: string | null;
+}
+
+const { categoryEntries, tagEntries, activeCategory = null, activeTag = null } = Astro.props;
+---
+
+<dialog
+  id="mobile-nav-dialog"
+  data-mobile-nav-dialog
+  class="ds-dialog ds-dialog--sheet"
+  aria-labelledby="mobile-nav-title"
+>
+  <div class="ds-dialog__header">
+    <div class="ds-dialog__header-row">
+      <span aria-hidden="true"></span>
+      <div class="ds-dialog__title-wrap">
+        <h2 id="mobile-nav-title" class="ds-dialog__title ds-dialog__title--lined text-h2 font-bold">
+          分类与标签
+        </h2>
+      </div>
+      <button
+        type="button"
+        data-mobile-nav-close
+        class="ds-dialog__close justify-self-end"
+        aria-label="关闭分类与标签"
+      >
+        <X size={20} aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <div class="ds-dialog__body pb-nav-safe">
+    <SidebarNav
+      categoryEntries={categoryEntries}
+      tagEntries={tagEntries}
+      activeCategory={activeCategory}
+      activeTag={activeTag}
+    />
+  </div>
+</dialog>

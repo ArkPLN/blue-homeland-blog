@@ -18,8 +18,10 @@ const pageDescription =
   ogType="website"
   keywords="Sonnet, 动态字幕, 歌词可视化, WebGL2, MP3, LRC, 清明上河图"
   siteHeaderProps={{ showHomeLink: true, showAboutLink: false }}
+  showSidebar={false}
+  backdropVariant="none"
 >
-  <div class="sonnet-root">
+  <div class="sonnet-root pb-nav-safe lg:pb-0">
     <div id="sonnet-app"></div>
 
     <section class="sonnet-license" id="license" aria-labelledby="license-title">
@@ -39,11 +41,11 @@ const pageDescription =
 
         <div class="sonnet-license__actions">
           <button type="button" class="sonnet-license__button" data-page-copy="mit">
-            <Copy size={15} />
+            <Copy size={15} aria-hidden="true" />
             复制 MIT 许可证
           </button>
           <button type="button" class="sonnet-license__button" data-page-copy="full">
-            <Copy size={15} />
+            <Copy size={15} aria-hidden="true" />
             复制完整声明
           </button>
           <span id="page-copy-status" class="sonnet-license__status" role="status" aria-live="polite"></span>
@@ -62,7 +64,7 @@ const pageDescription =
         </div>
 
         <p class="sonnet-license__audio">
-          <Music size={15} />
+          <Music size={15} aria-hidden="true" />
           <span>{AUDIO_NOTICE}</span>
         </p>
       </div>

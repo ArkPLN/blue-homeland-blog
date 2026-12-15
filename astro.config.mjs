@@ -3,9 +3,12 @@ import { defineConfig } from 'astro/config';
 import tailwind from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import astroLlmsTxt from '@4hse/astro-llms-txt';
+import keystatic from '@keystatic/astro';
+import react from '@astrojs/react';
 import { llmsPostIndex } from './src/integrations/llms-post-index';
 import { imageReferenceCheck } from './src/integrations/image-reference-check';
 import { devImageFallback } from './src/integrations/dev-image-fallback';
+import { contentWatch } from './src/integrations/content-watch';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import { remarkReadingTime } from './src/lib/remark-reading-time.mjs';
@@ -16,6 +19,22 @@ import { remarkKeepImageAsHtml } from './src/lib/remark-keep-html.mjs';
 /**
  * 将 Markdown 图片节点转成普通 HTML，见 src/lib/remark-keep-html.mjs。
  */
+
+// Keystatic 集成会无条件注入服务端渲染路由，静态构建缺少适配器时会失败；
+// 管理界面同时需要 React 渲染器。因此仅当 command 为 'dev' 时转发两个集成的
+// 配置钩子，构建与预览命令不注册，生产静态构建保持原样。
+const keystaticIntegration = keystatic();
+const reactIntegration = react();
+const keystaticDevOnly = {
+  name: 'keystatic-dev-only',
+  hooks: {
+    'astro:config:setup': async (options) => {
+      if (options.command !== 'dev') return;
+      await reactIntegration.hooks['astro:config:setup']?.(options);
+      return keystaticIntegration.hooks['astro:config:setup']?.(options);
+    },
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,6 +51,7 @@ export default defineConfig({
     ],
   },
   integrations: [
+    keystaticDevOnly,
     sitemap({
       serialize(item) {
         // 短地址页只做分享跳转，不参与收录
@@ -116,6 +136,9 @@ export default defineConfig({
           mainSelector: 'main',
           ignoreSelectors: [
             'header',
+            '.ds-sidebar',
+            '.ds-shell-backdrop',
+            '.ds-skip-link',
             '.content-sidebar',
             '[data-toc-nav]',
             '.post-bg-wrap',
@@ -134,6 +157,9 @@ export default defineConfig({
           mainSelector: 'main',
           ignoreSelectors: [
             'header',
+            '.ds-sidebar',
+            '.ds-shell-backdrop',
+            '.ds-skip-link',
             '.content-sidebar',
             '[data-toc-nav]',
             '.post-bg-wrap',
@@ -148,6 +174,7 @@ export default defineConfig({
     llmsPostIndex(),
     imageReferenceCheck(),
     devImageFallback(),
+    contentWatch(),
   ],
   vite: {
     plugins: [tailwind()],

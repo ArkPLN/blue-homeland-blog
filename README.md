@@ -15,6 +15,7 @@
 | `pnpm test:visual` | Visual regression tests, baselines in `tests/vrt/__screenshots__/` |
 | `pnpm test:coverage` | Coverage with lines/functions/branches ≥70% gate |
 | `pnpm post` | Interactive new post scaffolding (`scripts/create-post.mjs`, auto-assigns numeric `id`) |
+| `pnpm post:backfill-ids` | 为缺失 `id` 的文章按文件名哈希补齐数字 `id`（`scripts/backfill-post-ids.mjs --write`） |
 | `pnpm count` | Word-count report (`scripts/count-words.mjs`) |
 | `pnpm astro ...` | Run CLI commands like `astro add`, `astro check` |
 
@@ -55,6 +56,17 @@
 
 - 源图只放 `public/images/` 下，Markdown 里写相对路径，两边一一对应。
 - 不要在 Markdown 里写 `/cdn-img/...` 或 `/images/...` 绝对路径，会让本机预览失效。
+
+## ✍️ 开发期编辑入口（Keystatic）
+
+`pnpm dev` 启动后，除站点本身外还提供 Keystatic 管理界面：`http://127.0.0.1:4321/keystatic`。配置在仓库根目录 `keystatic.config.ts`，本地存储直接读写 `posts/*.md`。
+
+- 仅在开发命令下生效：`astro.config.mjs` 中的门禁包装只在 `command === 'dev'` 时转发 Keystatic 与 React 集成的配置钩子，`pnpm build` 产物不含任何编辑入口。
+- 新建流程：填写标题（自动生成中文文件名 slug，可在保存前调整）、日期、描述、分类、标签、关键词，正文用富文本工具栏编辑，封面与横幅图通过 Choose file 上传。保存后文件立即落盘，开发服务器自动重载，无需重启。
+- 数字 `id`：新建文章默认不带 `id`，slug 地址可直接访问；创建后运行 `pnpm post:backfill-ids` 补齐，短地址随之可用。界面中的「文章 ID」字段应保持留空或原值，手改会改变地址。
+- 图片路径：封面上传到 `public/images/covers/<slug>/`，写入 `/images/covers/...`；正文图片上传到 `public/images/posts/<slug>/`，插入 `./posts/<slug>/<文件名>` 相对引用。
+- 已知限制：正文工具栏不提供表格，GFM 表格请在外部编辑器补写；个别存量文章（如 `React学习笔记.md`）的正文内容超出 Markdoc 解析能力，在界面打开会报错，继续用外部编辑器维护；含表格的文章在界面内保存正文有被改写成 Markdoc 表格语法的风险。
+- 域名与端口：Keystatic 集成会把开发主机固定为 `127.0.0.1`，用 `localhost` 访问同样可用。
 
 ## 🎵 音乐 / 动态字幕页（`/music`）
 

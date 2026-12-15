@@ -1,0 +1,252 @@
+@layer components {
+  .ds-panel {
+    border: 1px solid var(--ds-color-line);
+    border-radius: var(--radius-dialog);
+    background: var(--ds-color-surface-1);
+    box-shadow: var(--ds-shadow-low);
+  }
+
+  .ds-card {
+    border: 1px solid var(--ds-color-line);
+    border-radius: var(--radius-card);
+    background: var(--ds-color-surface-1);
+    box-shadow: var(--ds-shadow-low);
+  }
+
+  .ds-row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--ds-space-3);
+    border: 1px solid var(--ds-color-line);
+    border-radius: var(--radius-card);
+    background: var(--ds-color-surface-1);
+    padding: var(--ds-space-4);
+    box-shadow: var(--ds-shadow-low);
+  }
+
+  .ds-row__code {
+    display: flex;
+    width: 56px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-right: 2px solid var(--ds-color-line);
+    padding-right: var(--ds-space-3);
+    color: var(--ds-color-structure);
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-card-link {
+    color: var(--ds-color-ink);
+    transition: transform var(--ds-motion-base) var(--ease-enter),
+      border-color var(--ds-motion-fast) var(--ease-standard),
+      background-color var(--ds-motion-fast) var(--ease-standard),
+      box-shadow var(--ds-motion-fast) var(--ease-standard);
+  }
+
+  .ds-card-link[aria-current='page'] {
+    background: var(--ds-color-surface-2);
+    box-shadow: inset 4px 0 0 var(--ds-color-action), var(--ds-shadow-low);
+  }
+
+  .ds-card-link:active {
+    transform: translateY(0) scale(0.995);
+  }
+
+  .ds-heading {
+    position: relative;
+    display: inline-block;
+    color: var(--ds-color-ink);
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-title);
+    text-wrap: balance;
+  }
+
+  .ds-heading::after {
+    content: "";
+    display: block;
+    width: 80%;
+    height: 4px;
+    margin-top: var(--ds-space-1);
+    background: var(--ds-color-accent-line);
+    opacity: 0.937;
+  }
+
+  .ds-section-title,
+  .ds-page-title,
+  .ds-card-title {
+    color: var(--ds-color-ink);
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-card);
+  }
+
+  .ds-page-title {
+    text-wrap: balance;
+  }
+
+  .ds-eyebrow {
+    color: var(--ds-color-icon);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-label);
+  }
+
+  .ds-badge-navy {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-control);
+    background: var(--ds-color-structure);
+    padding: var(--ds-space-1) var(--ds-space-3);
+    color: var(--ds-color-badge-ink);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .ds-card-meta,
+  .ds-muted-text {
+    color: var(--ds-color-ink-muted);
+  }
+
+  .ds-card-meta {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-card-copy {
+    color: var(--ds-color-ink-secondary);
+    text-wrap: pretty;
+  }
+
+  .ds-text-link {
+    color: var(--ds-color-link);
+    transition: color var(--ds-motion-fast) var(--ease-standard);
+  }
+
+  .ds-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--ds-color-line);
+    border-radius: var(--radius-pill);
+    background: var(--ds-color-surface-3);
+    padding: var(--ds-space-1) var(--ds-space-3);
+    color: var(--ds-color-ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-tag {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    border: 1px solid var(--ds-color-line);
+    border-radius: var(--radius-pill);
+    background: var(--ds-color-tag-soft);
+    padding: var(--ds-space-2) var(--ds-space-3);
+    color: var(--ds-color-tag-ink);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .ds-tag[aria-current='page'],
+  .ds-tag[aria-pressed='true'] {
+    border-color: var(--ds-color-tag-active-border);
+    background: var(--ds-color-tag-active-bg);
+    color: var(--ds-color-on-fill);
+  }
+
+  .ds-profile-avatar {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    border: 2px solid var(--ds-color-avatar-border);
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--ds-color-line), var(--ds-shadow-low);
+  }
+
+  .ds-project-banner-wrap {
+    width: 9rem;
+    height: 6rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--ds-color-line);
+  }
+
+  .ds-project-banner {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--ds-motion-scene) var(--ease-standard);
+  }
+
+  .ds-profile-row {
+    border-bottom: 1px solid var(--ds-color-line);
+  }
+
+  .ds-profile-label {
+    color: var(--ds-color-ink-muted);
+  }
+
+  .ds-profile-value {
+    color: var(--ds-color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-usage-code {
+    border-radius: var(--radius-control);
+    background: var(--ds-color-usage-code-bg);
+    padding: var(--ds-space-1) var(--ds-space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+  }
+
+  @media (min-width: 48rem) {
+    .ds-row {
+      gap: var(--ds-space-4);
+      padding: var(--ds-space-4) var(--ds-space-6);
+    }
+
+    .ds-row__code {
+      width: 72px;
+      padding-right: var(--ds-space-4);
+      font-size: var(--text-h2);
+    }
+
+    .ds-profile-avatar {
+      width: 96px;
+      height: 96px;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ds-card-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--ds-color-action);
+      background: var(--ds-color-surface-1);
+      box-shadow: var(--ds-shadow-hover);
+    }
+
+    .ds-card-link:hover .ds-project-banner {
+      transform: scale(1.02);
+    }
+
+    .ds-text-link:hover {
+      color: var(--ds-color-link-hover);
+    }
+
+    .ds-tag:hover {
+      border-color: var(--ds-color-tag-hover-border);
+      background: var(--ds-color-tag-hover-bg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-card-link:hover,
+    .ds-card-link:hover .ds-project-banner {
+      transform: none;
+    }
+  }
+}

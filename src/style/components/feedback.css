@@ -1,0 +1,98 @@
+@layer components {
+  .ds-ai-summary {
+    margin-top: var(--ds-space-4);
+    min-height: var(--ds-ai-summary-min-mobile);
+    border: 1px solid var(--ds-color-line);
+    border-radius: var(--radius-card);
+    background: var(--ds-color-surface-1);
+    padding: var(--ds-space-4);
+    box-shadow: var(--ds-shadow-low);
+  }
+
+  @media (min-width: 48rem) {
+    .ds-ai-summary {
+      min-height: var(--ds-ai-summary-min);
+      padding: var(--ds-space-4) var(--ds-space-6);
+    }
+  }
+
+  .ds-ai-summary__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+  }
+
+  .ds-ai-summary__kicker {
+    color: var(--ds-color-icon);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-label);
+  }
+
+  .ds-ai-summary__title {
+    color: var(--ds-color-ink);
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .ds-ai-summary__status,
+  .ds-ai-summary__content {
+    margin-top: var(--ds-space-3);
+    line-height: var(--leading-ui);
+    text-wrap: pretty;
+  }
+
+  .ds-ai-summary__status {
+    color: var(--ds-color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .ds-ai-summary__content {
+    color: var(--ds-color-ink-secondary);
+    font-size: var(--text-small);
+  }
+
+  @media (max-width: 480px) {
+    .ds-ai-summary__heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
+  .ds-empty-state,
+  .ds-status-card {
+    border: 1px dashed var(--ds-color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--ds-color-surface-2);
+    padding: var(--ds-space-6);
+    text-align: center;
+    color: var(--ds-color-ink-secondary);
+    font-size: var(--text-small);
+  }
+
+  .ds-alert-note {
+    border: 1px solid var(--ds-color-line);
+    border-left: 4px solid var(--ds-color-structure);
+    border-radius: var(--radius-control);
+    background: var(--ds-color-surface-2);
+    padding: var(--ds-space-3) var(--ds-space-4);
+    color: var(--ds-color-ink-secondary);
+    font-size: var(--text-meta);
+  }
+
+  .ds-spinner {
+    display: inline-block;
+    transform-origin: center;
+    will-change: transform;
+    animation: var(--animate-spinner);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-spinner {
+      animation: none;
+    }
+  }
+}

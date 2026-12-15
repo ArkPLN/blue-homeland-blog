@@ -18,128 +18,66 @@ const tagExpanded = Boolean(activeTag);
 
 <nav class="min-w-0">
   <a
-    class:list={[
-      'sidebar-home-link',
-      !activeCategory && !activeTag ? 'is-active' : '',
-    ]}
+    class="ds-nav-home"
+    aria-current={!activeCategory && !activeTag ? 'page' : undefined}
     href="/"
   >
     全部文章
   </a>
 
-  <div class="mt-4">
-    <button
-      type="button"
-      data-collapsible-trigger
-      aria-expanded={categoryExpanded}
-      class="sidebar-trigger flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-base font-semibold"
-    >
+  <details class="ds-nav-group mt-4" open={categoryExpanded}>
+    <summary class="ds-nav-summary">
       <span>分类导航</span>
-      <ChevronDown
-        size={18}
-        class="sidebar-trigger-icon shrink-0"
-        data-collapsible-icon
-      />
-    </button>
-    <div
-      data-collapsible-content
-      class:list={[
-        'sidebar-collapsible grid',
-        categoryExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
-      ]}
-    >
-      <div class="overflow-hidden">
-        {
-          categoryEntries.length === 0 ? (
-            <p class="muted-text mt-2 px-2 text-sm">暂无分类</p>
-          ) : (
-            <ul class="mt-2 space-y-1 text-sm">
-              {categoryEntries.map(([name, list]) => (
-                <li>
-                  <a
-                    class:list={[
-                      'sidebar-nav-item flex items-center justify-between gap-2 rounded-md px-2 py-1.5',
-                      activeCategory === name ? 'is-active' : '',
-                    ]}
-                    href={`/category/${encodeURIComponent(name)}`}
-                  >
-                    <span class="min-w-0 flex-1 truncate">{name}</span>
-                    <span class="sidebar-count shrink-0 text-xs">{list.length}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </div>
-    </div>
-  </div>
-
-  <div class="mt-6">
-    <button
-      type="button"
-      data-collapsible-trigger
-      aria-expanded={tagExpanded}
-      class="sidebar-trigger flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-base font-semibold"
-    >
-      <span>标签导航</span>
-      <ChevronDown
-        size={18}
-        class="sidebar-trigger-icon shrink-0"
-        data-collapsible-icon
-      />
-    </button>
-    <div
-      data-collapsible-content
-      class:list={[
-        'sidebar-collapsible grid',
-        tagExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
-      ]}
-    >
-      <div class="overflow-hidden">
-        {
-          tagEntries.length === 0 ? (
-            <p class="muted-text mt-2 px-2 text-sm">暂无标签</p>
-          ) : (
-            <div class="mt-2 flex flex-wrap gap-2 px-2">
-              {tagEntries.map(([name, list]) => (
+      <ChevronDown size={18} class="ds-nav-chevron shrink-0" aria-hidden="true" />
+    </summary>
+    <div>
+      {
+        categoryEntries.length === 0 ? (
+          <p class="ds-muted-text mt-2 px-2 text-small">暂无分类</p>
+        ) : (
+          <ul class="mt-2 space-y-1 text-small">
+            {categoryEntries.map(([name, list]) => (
+              <li>
                 <a
-                  class:list={[
-                    'tag-chip max-w-full break-all rounded-full px-3 py-1 text-xs',
-                    activeTag === name ? 'is-active' : '',
-                  ]}
-                  href={`/tag/${encodeURIComponent(name)}`}
-                  title={`${name} (${list.length})`}
+                  class="ds-nav-item"
+                  aria-current={activeCategory === name ? 'page' : undefined}
+                  href={`/category/${encodeURIComponent(name)}`}
                 >
-                  #{name}
+                  <span class="min-w-0 flex-1 truncate">{name}</span>
+                  <span class="ds-nav-count shrink-0">{list.length}</span>
                 </a>
-              ))}
-            </div>
-          )
-        }
-      </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
-  </div>
+  </details>
+
+  <details class="ds-nav-group mt-6" open={tagExpanded}>
+    <summary class="ds-nav-summary">
+      <span>标签导航</span>
+      <ChevronDown size={18} class="ds-nav-chevron shrink-0" aria-hidden="true" />
+    </summary>
+    <div>
+      {
+        tagEntries.length === 0 ? (
+          <p class="ds-muted-text mt-2 px-2 text-small">暂无标签</p>
+        ) : (
+          <div class="mt-2 flex flex-wrap gap-2 px-2">
+            {tagEntries.map(([name, list]) => (
+              <a
+                class="ds-tag max-w-full break-all"
+                aria-current={activeTag === name ? 'page' : undefined}
+                href={`/tag/${encodeURIComponent(name)}`}
+                title={`${name} (${list.length})`}
+              >
+                #{name}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </details>
 </nav>
-
-<script>
-  function initCollapsible() {
-    const triggers = document.querySelectorAll('[data-collapsible-trigger]');
-    triggers.forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const content = trigger.nextElementSibling;
-        if (!content) return;
-
-        const isExpanded = content.classList.contains('grid-rows-[1fr]');
-        content.classList.toggle('grid-rows-[1fr]', !isExpanded);
-        content.classList.toggle('grid-rows-[0fr]', isExpanded);
-
-        trigger.setAttribute('aria-expanded', String(!isExpanded));
-        const icon = trigger.querySelector('[data-collapsible-icon]');
-        icon?.classList.toggle('rotate-180', !isExpanded);
-      });
-    });
-  }
-
-  initCollapsible();
-</script>

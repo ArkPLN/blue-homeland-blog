@@ -28,3 +28,9 @@ pnpm-debug.log*
 
 # ZCode session artifacts
 .zcode/
+
+# Performance traces and temporary measurements
+.tmp/
+
+# Test coverage output
+coverage/

@@ -1,0 +1,58 @@
+---
+import BottomNavIcons from './BottomNavIcons.astro';
+
+interface Props {
+  activeCategory?: string | null;
+  activeTag?: string | null;
+}
+
+const { activeCategory = null, activeTag = null } = Astro.props;
+const pathname = Astro.url.pathname;
+const isHome = pathname === '/';
+const isMusic = pathname === '/music' || pathname.startsWith('/music/');
+const isAbout = pathname === '/about' || pathname.startsWith('/about/');
+const isCatalog = Boolean(activeCategory || activeTag || pathname.startsWith('/category/') || pathname.startsWith('/tag/'));
+---
+
+<nav class="ds-bottom-nav lg:hidden" aria-label="移动导航">
+  <a
+    href="/"
+    class="ds-bottom-nav__item"
+    aria-current={isHome ? 'page' : undefined}
+  >
+    <BottomNavIcons kind="home" />
+    <span>首页</span>
+  </a>
+
+  <button
+    type="button"
+    data-mobile-nav-open
+    class="ds-bottom-nav__item"
+    aria-label="打开分类与标签目录"
+    aria-haspopup="dialog"
+    aria-controls="mobile-nav-dialog"
+    aria-expanded="false"
+    data-nav-active={isCatalog ? 'true' : undefined}
+  >
+    <BottomNavIcons kind="catalog" />
+    <span>分类</span>
+  </button>
+
+  <a
+    href="/music"
+    class="ds-bottom-nav__item"
+    aria-current={isMusic ? 'page' : undefined}
+  >
+    <BottomNavIcons kind="music" />
+    <span>音乐</span>
+  </a>
+
+  <a
+    href="/about"
+    class="ds-bottom-nav__item"
+    aria-current={isAbout ? 'page' : undefined}
+  >
+    <BottomNavIcons kind="about" />
+    <span>关于</span>
+  </a>
+</nav>

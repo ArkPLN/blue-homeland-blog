@@ -10,6 +10,7 @@ import { sanitizeMarkdownForSearch } from '../../src/lib/search-text';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FIXTURES = path.join(ROOT, 'tests', 'fixtures');
 const DIST = path.join(ROOT, 'dist');
+const POST_FILES = fs.readdirSync(path.join(ROOT, 'posts')).filter((f) => f.endsWith('.md'));
 
 // schema 本体（zod + .strict()）由 `pnpm build` 保证：非法键直接构建失败（见 2.5）。
 // 此处回归数据侧：全量历史文件满足收敛后契约。
@@ -55,9 +56,9 @@ describe('fixture 全链路', () => {
 describe('历史文件收敛', () => {
   const BANNED = ['tgs', 'dat', 'index_img', 'abbrlink', 'category', 'tag'];
 
-  it('31 篇均有合法 id 且全量唯一', () => {
-    const files = fs.readdirSync(path.join(ROOT, 'posts')).filter((f) => f.endsWith('.md'));
-    expect(files).toHaveLength(31);
+  it('全部文章均有合法 id 且全量唯一', () => {
+    const files = POST_FILES;
+    expect(files.length).toBeGreaterThan(0);
     const ids = new Set<number>();
     for (const file of files) {
       const { data } = matter(fs.readFileSync(path.join(ROOT, 'posts', file), 'utf8'));
@@ -65,7 +66,7 @@ describe('历史文件收敛', () => {
       expect(data.id).toBeGreaterThan(0);
       ids.add(data.id as number);
     }
-    expect(ids.size).toBe(31);
+    expect(ids.size).toBe(files.length);
   });
 
   it('无拼写错误与废弃键', () => {
@@ -87,7 +88,7 @@ describe('dist 门（需先 pnpm build）', () => {
       total: number;
       items: Array<{ slug: string; url: string; content: string }>;
     };
-    expect(payload.total).toBe(31);
+    expect(payload.total).toBe(POST_FILES.length);
     for (const item of payload.items) {
       expect(item.url.startsWith('/post/')).toBe(true);
       expect(item.content).not.toContain('```');
@@ -103,11 +104,11 @@ describe('dist 门（需先 pnpm build）', () => {
     expect(md).toContain('## 2. 火焰图分析');
   });
 
-  it('llms.txt Posts 块 31 行', () => {
+  it('llms.txt Posts 块行数与文章数一致', () => {
     const lines = fs.readFileSync(path.join(DIST, 'llms.txt'), 'utf8').split('\n');
     const start = lines.findIndex((l) => l === '## Posts');
     const end = lines.findIndex((l, i) => i > start && /^## /.test(l));
-    expect(lines.slice(start, end).filter((l) => l.startsWith('- [')).length).toBe(31);
+    expect(lines.slice(start, end).filter((l) => l.startsWith('- [')).length).toBe(POST_FILES.length);
   });
 
   it('sitemap 无短地址、slug 齐全', () => {
@@ -121,21 +122,25 @@ describe('dist 门（需先 pnpm build）', () => {
       slugHits += (content.match(/\/posts\//g) || []).length;
     }
     expect(postHits).toBe(0);
-    expect(slugHits).toBe(31);
+    expect(slugHits).toBe(POST_FILES.length);
   });
 
-  it('文章 img 含 loading 与 decoding', () => {
+  it('文章 img 含 loading、decoding 与本地源图宽高属性', () => {
     const targets = [
       path.join(DIST, 'posts', 'Nextjs学习笔记', 'index.html'),
       path.join(DIST, 'posts', 'TRAE Work干点活：搭建自己的自动化报销填写工作流', 'index.html'),
     ];
     for (const file of targets) {
       const html = fs.readFileSync(file, 'utf8');
-      const imgs = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+      const articleMatch = html.match(/<article[^>]*class="[^"]*markdown-content[^"]*"[^>]*>[\s\S]*?<\/article>/);
+      expect(articleMatch).not.toBeNull();
+      const imgs = [...(articleMatch?.[0] ?? '').matchAll(/<img[^>]*>/g)].map((m) => m[0]);
       expect(imgs.length).toBeGreaterThan(0);
       for (const img of imgs) {
         expect(img).toContain('loading="lazy"');
         expect(img).toContain('decoding="async"');
+        expect(img).toMatch(/width="\d+"/);
+        expect(img).toMatch(/height="\d+"/);
       }
     }
   });

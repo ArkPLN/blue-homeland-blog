@@ -5,6 +5,7 @@ import { remarkImageCdn } from '../src/lib/remark-image-cdn.mjs';
 import { remarkKeepImageAsHtml } from '../src/lib/remark-keep-html.mjs';
 import { remarkMermaidToHtml } from '../src/lib/remark-mermaid.mjs';
 import { remarkReadingTime } from '../src/lib/remark-reading-time.mjs';
+import { readLocalImageDimensions, resolvePublicImagePath } from '../src/lib/local-image-dimensions.mjs';
 
 function parse(md: string) {
   return unified().use(remarkParse).parse(md) as unknown as {
@@ -39,6 +40,35 @@ describe('remarkImageCdn', () => {
   it('缺失源图只警告不断构建', () => {
     const tree = parse('![例题](bench.webp)');
     expect(() => remarkImageCdn()(tree, { history: ['x.md'] })).not.toThrow();
+  });
+
+  it('百分号编码路径先解码再输出', () => {
+    const tree = parse('![说明](./posts/%E4%B8%AD%E6%96%87/01.webp)');
+    remarkImageCdn()(tree, { history: ['x.md'] });
+    expect((tree.children[0] as { children: Array<{ url: string }> }).children[0].url).toBe(
+      '/cdn-img/posts/中文/01.webp',
+    );
+  });
+
+  it('存在的本地源图会传递宽高给 remarkKeepImageAsHtml', () => {
+    const tree = parse('![头像](./about/avatar.webp)') as unknown as {
+      children: Array<{ children: Array<Record<string, unknown>> }>;
+    };
+    remarkImageCdn()(tree, { history: ['x.md'] });
+    remarkKeepImageAsHtml()(tree, { history: ['x.md'] });
+    const html = tree.children[0].children[0].value as string;
+    expect(html).toContain('src="/cdn-img/about/avatar.webp"');
+    expect(html).toContain('width="192"');
+    expect(html).toContain('height="192"');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('decoding="async"');
+  });
+
+  it('local-image-dimensions 处理非法路径与缺失文件返回 null', () => {
+    expect(resolvePublicImagePath('../secret.png')).toBeNull();
+    expect(resolvePublicImagePath('')).toBeNull();
+    expect(readLocalImageDimensions('not-exist-xyz.webp')).toBeNull();
+    expect(readLocalImageDimensions('about/avatar.webp')).toEqual({ width: 192, height: 192 });
   });
 });
 

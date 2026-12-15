@@ -8,6 +8,7 @@ Single static blog (Astro 6 + Tailwind 4). Package manager is `pnpm@10.32.1` onl
 - `pnpm build` / `pnpm preview` — build to `dist/`, preview it
 - `pnpm test` — unit + integration（`vitest run --project unit --project integration`）；`pnpm test:e2e` / `pnpm test:visual` 另起静态服务 + 系统 Chrome，需先 `pnpm build`；`pnpm test:coverage` 设三项 ≥70% 门禁
 - `pnpm post` — interactive new post scaffolding (`scripts/create-post.mjs`)
+- `pnpm post:backfill-ids` — 为缺失 `id` 的文章按文件名哈希补齐（`scripts/backfill-post-ids.mjs --write`）
 - `pnpm count` — word-count report (`scripts/count-words.mjs`)
 - `node scripts/build-sonnet-track.mjs` — regenerates Sonnet demo data; requires `ffmpeg` on PATH
 
@@ -18,6 +19,14 @@ Single static blog (Astro 6 + Tailwind 4). Package manager is `pnpm@10.32.1` onl
 - Frontmatter schema is strict (`src/content.config.ts`): `title` + `date` required, `id` optional positive int, `categories`/`tags`/`keywords` normalized to string arrays (comma strings accepted), `description`/`cover`/`banner_img` optional, `.strict()` rejects unknown keys. No singular aliases.
 - Every post has a numeric `id` (`scripts/backfill-post-ids.mjs`, `post-id-hash.mjs`); new posts get one from `pnpm post`. Short URL `/post/{id}/` (`src/pages/post/[id].astro`) shares the `ArticleView.astro` template with the slug page; slug stays canonical (sitemap slug-only); lists and search results default to short links via `postUrl()` (`src/lib/post-lookup.ts`).
 - Raw post Markdown is served at `/posts/<slug>.md` by `src/pages/posts/[slug].md.ts`; the AI summary function fetches it from same origin.
+
+## Dev-time editor (`keystatic.config.ts`)
+
+- `pnpm dev` 额外提供 `/keystatic`（Keystatic 本地存储，直接读写 `posts/*.md`）。集合字段与严格 schema 对齐，`keywords` 是逗号字符串文本字段（存量 7 篇即此形态），`id` 是可选整数字段（不声明会导致带 `id` 的文章在界面报 `Key on object value "id" is not allowed`）。
+- 仅开发命令注册：`astro.config.mjs` 的 `keystaticDevOnly` 包装只在 `command === 'dev'` 时转发 Keystatic 与 React 集成钩子；`pnpm build` 不注入服务端路由，因此静态构建不需要 adapter。
+- 正文用 `fields.markdoc({ extension: 'md' })`，关闭 `table`（Markdoc 表格序列化为 `{% table %}`，本站 remark 管线不识别）；正文图片目录 `public/images/posts`、前缀 `./posts/`，写出 `./posts/<slug>/<文件名>`，`remarkImageCdn` 会先 `decodeURIComponent` 再查源图。
+- 新建文章不带 `id`，用 `pnpm post:backfill-ids` 补齐。落在 `public/images/covers|posts` 下的上传文件随文章一起提交。
+- `src/integrations/content-watch.ts` 把 `posts/` 目录加入开发期 watcher：Astro 的 glob 加载器默认只监听已存在文件，新增或删除文章不会触发重载。
 
 ## Markdown pipeline (`astro.config.mjs`)
 

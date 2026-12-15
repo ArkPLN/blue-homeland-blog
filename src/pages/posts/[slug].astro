@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ArticleView from '../../components/ArticleView.astro';
-import { getAllPosts, groupPostsByCategory, groupPostsByTag } from '../../lib/posts';
 import { formatPostDate } from '../../lib/post-date';
 
 export async function getStaticPaths() {
@@ -15,12 +14,6 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 const data = entry.data;
-
-const allPosts = await getAllPosts();
-const categories = groupPostsByCategory(allPosts);
-const tags = groupPostsByTag(allPosts);
-const categoryEntries = [...categories.entries()];
-const tagEntries = [...tags.entries()];
 
 const updatedField = data.updated ?? data.date;
 const updatedTime = formatPostDate(updatedField);
@@ -50,8 +43,6 @@ const ogImage = data.cover
   updatedTime={updatedTime}
   totalWords={totalWords}
   readingMinutes={readingMinutes}
-  categoryEntries={categoryEntries}
-  tagEntries={tagEntries}
   activeCategory={activeCategory}
   activeTag={activeTag}
   slug={entry.id}

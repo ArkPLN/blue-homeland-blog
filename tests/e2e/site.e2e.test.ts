@@ -93,7 +93,9 @@ describe('e2e: 站点 smoke', () => {
 
   it('8 文章 img 含 loading 与 decoding', async () => {
     const { text } = await get('/posts/Nextjs%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/');
-    const imgs = [...text.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+    const articleMatch = text.match(/<article[^>]*class="[^"]*markdown-content[^"]*"[^>]*>[\s\S]*?<\/article>/);
+    expect(articleMatch).not.toBeNull();
+    const imgs = [...(articleMatch?.[0] ?? '').matchAll(/<img[^>]*>/g)].map((m) => m[0]);
     expect(imgs.length).toBeGreaterThan(0);
     for (const img of imgs) {
       expect(img).toContain('loading="lazy"');

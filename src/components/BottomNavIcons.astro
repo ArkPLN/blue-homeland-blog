@@ -1,0 +1,120 @@
+---
+interface Props {
+  kind: 'home' | 'catalog' | 'music' | 'about';
+  class?: string;
+}
+
+const { kind, class: className = 'ds-bottom-nav__icon' } = Astro.props;
+const blueId = `baNavBlue_${kind}`;
+const cyanId = `baNavCyan_${kind}`;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 64 64"
+  class={className}
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={blueId} x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#A2EFFF" />
+      <stop offset="1" stop-color="#36B7ED" />
+    </linearGradient>
+    <linearGradient id={cyanId} x1="0" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#E7FDFF" />
+      <stop offset=".55" stop-color="#8EEAFF" />
+      <stop offset="1" stop-color="#49C8F2" />
+    </linearGradient>
+  </defs>
+
+  {
+    kind === 'home' ? (
+      <g>
+        <path
+          d="M11 29 32 12l21 17v23H11z"
+          fill="#FFFFFF"
+          stroke="#467A99"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path d="M16 30 32 17.5 48 30v17H16z" fill={`url(#${blueId})`} />
+        <path
+          d="M26 47V34h12v13"
+          fill="#FFFFFF"
+          stroke="#467A99"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path d="M21 31h6M37 31h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+        <path d="M18 55h28" stroke="#A5BFCC" stroke-width="2" stroke-linecap="round" />
+      </g>
+    ) : kind === 'catalog' ? (
+      <g>
+        <rect
+          x="10"
+          y="12"
+          width="44"
+          height="40"
+          rx="4"
+          fill="#FFFFFF"
+          stroke="#467A99"
+          stroke-width="2"
+        />
+        <path d="M15 17h34v10H15z" fill={`url(#${cyanId})`} stroke="#467A99" stroke-width="1.6" />
+        <rect
+          x="16"
+          y="32"
+          width="13"
+          height="13"
+          rx="2"
+          fill={`url(#${blueId})`}
+          stroke="#467A99"
+          stroke-width="1.8"
+        />
+        <path
+          d="M34 35h13M34 42h10"
+          stroke="#467A99"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        />
+        <path d="M20 22h14" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+      </g>
+    ) : kind === 'music' ? (
+      <g>
+        <rect
+          x="10"
+          y="12"
+          width="44"
+          height="40"
+          rx="6"
+          fill="#FFFFFF"
+          stroke="#467A99"
+          stroke-width="2"
+        />
+        <path d="M26 42V22l20-4v20" fill="none" stroke="#467A99" stroke-width="2.4" stroke-linejoin="round" />
+        <path d="M26 22 46 18v7l-20 4z" fill={`url(#${cyanId})`} />
+        <circle cx="21.5" cy="42.5" r="5.5" fill={`url(#${blueId})`} stroke="#467A99" stroke-width="2" />
+        <circle cx="41.5" cy="38.5" r="5.5" fill={`url(#${blueId})`} stroke="#467A99" stroke-width="2" />
+        <path d="M16 18h6" stroke="#A5BFCC" stroke-width="2" stroke-linecap="round" />
+      </g>
+    ) : (
+      <g>
+        <rect
+          x="10"
+          y="11"
+          width="44"
+          height="42"
+          rx="5"
+          fill="#FFFFFF"
+          stroke="#467A99"
+          stroke-width="2"
+        />
+        <path d="M15 16h34v18H15z" fill={`url(#${blueId})`} />
+        <circle cx="25" cy="25" r="5" fill="#FFFFFF" stroke="#467A99" stroke-width="1.8" />
+        <path d="M34 22h10M34 28h8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M18 41h28M18 47h18" stroke="#A5BFCC" stroke-width="2.4" stroke-linecap="round" />
+      </g>
+    )
+  }
+</svg>

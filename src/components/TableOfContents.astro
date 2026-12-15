@@ -15,17 +15,17 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
 
 {
   tocItems.length > 0 ? (
-    <aside class="hidden w-56 shrink-0 xl:block">
-      <nav class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar" data-toc-nav aria-label="文章目录">
-        <p class="toc-title mb-3 text-sm font-semibold">目录</p>
-        <ul class="toc-list space-y-1 border-l text-sm">
+    <aside class="hidden w-(--ds-layout-toc) shrink-0 xl:block">
+      <nav class="ds-toc ds-no-scrollbar" data-toc-nav aria-label="文章目录">
+        <p class="ds-toc-title mb-3 text-small font-bold">目录</p>
+        <ul class="ds-toc-list space-y-1 border-l text-small">
           {tocItems.map((h) => (
             <li>
               <a
                 href={`#${h.slug}`}
                 data-toc-link={h.slug}
                 class:list={[
-                  'toc-link block border-l-2 border-transparent py-1',
+                  'ds-toc-link block border-l-2 border-transparent py-1',
                   h.depth === 3 ? 'ml-3 pl-3' : h.depth === 4 ? 'ml-6 pl-3' : 'pl-3',
                 ]}
               >
@@ -57,8 +57,8 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
     let activeSlug = '';
     let scrollRaf = 0;
 
-    function scrollToActive(link) {
-      if (!link) return;
+    function scrollToActive(link: HTMLAnchorElement | undefined) {
+      if (!link || !nav) return;
       const navRect = nav.getBoundingClientRect();
       const linkRect = link.getBoundingClientRect();
       // 让 active 项保持在 nav 中部附近，而非压在边缘
@@ -75,12 +75,13 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
       }
     }
 
-    function setActive(slug) {
+    function setActive(slug: string) {
       if (!slug || slug === activeSlug) return;
       activeSlug = slug;
       for (const link of links) {
         const isActive = link.dataset.tocLink === slug;
-        link.classList.toggle('is-active', isActive);
+        if (isActive) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
       }
       scrollToActive(linkBySlug.get(slug));
     }
@@ -88,7 +89,7 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
     // scroll-spy：跟踪哪个标题最接近视口顶部偏下一点的位置
     const observer = new IntersectionObserver(
       (entries) => {
-        let candidate = null;
+        let candidate: string | null = null;
         for (const entry of entries) {
           if (entry.isIntersecting) {
             candidate = entry.target.id;
@@ -110,7 +111,7 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
 
     function findNearestAbove() {
       const scrollY = window.scrollY + 100;
-      let nearest = null;
+      let nearest: string | null = null;
       for (const h of headings) {
         if (h.offsetTop <= scrollY) {
           nearest = h.id;

@@ -46,6 +46,7 @@ export default defineConfig({
         'src/lib/remark-reading-time.mjs',
         'src/integrations/llms-post-index.ts',
         'src/integrations/dev-image-fallback.ts',
+        'src/integrations/content-watch.ts',
         'src/scripts/img-fallback-init.ts',
         'scripts/post-id-hash.mjs',
       ],

@@ -1,15 +1,9 @@
 ---
-import { getAllPosts, groupPostsByCategory, groupPostsByTag } from '../lib/posts';
-import SidebarNav from '../components/SidebarNav.astro';
+import { getAllPosts } from '../lib/posts';
 import PostList from '../components/PostList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const posts = await getAllPosts();
-const categories = groupPostsByCategory(posts);
-const tags = groupPostsByTag(posts);
-
-const categoryEntries = [...categories.entries()];
-const tagEntries = [...tags.entries()];
 const siteUrl = Astro.site ?? new URL('https://arkpln.netlify.app');
 const canonical = new URL(Astro.url.pathname, siteUrl).toString();
 const pageTitle = '蔚蓝之家';
@@ -35,170 +29,13 @@ const websiteStructuredData = {
   canonical={canonical}
   ogType="website"
   keywords={pageKeywords}
+  backdropVariant="home"
 >
   <script type="application/ld+json" set:html={JSON.stringify(websiteStructuredData)} slot="head" />
 
-  <div class="home-bg-wrap" aria-hidden="true">
-    <div class="home-bg-layer home-bg-light">
-      <div class="home-bg-slide home-bg-1"></div>
-      <div class="home-bg-slide home-bg-2"></div>
-      <div class="home-bg-slide home-bg-3"></div>
-      <div class="home-bg-slide home-bg-4"></div>
-    </div>
-    <div class="home-bg-layer home-bg-dark">
-      <div class="home-bg-slide home-night-1"></div>
-      <div class="home-bg-slide home-night-2"></div>
-      <div class="home-bg-slide home-night-3"></div>
-      <div class="home-bg-slide home-night-4"></div>
-    </div>
-    <div class="home-bg-gradient"></div>
-  </div>
-
-  <div class="pt-16">
-    <aside class="content-sidebar">
-      <SidebarNav
-        categoryEntries={categoryEntries}
-        tagEntries={tagEntries}
-      />
-    </aside>
-
-    <main class="min-h-[calc(100vh-4rem)] p-4 lg:ml-[280px]">
-      <section class="mx-auto max-w-6xl space-y-3">
-        <PostList title="最新文章" posts={posts} />
-      </section>
-    </main>
+  <div class="px-4 py-4 md:px-6 lg:px-8">
+    <section class="mx-auto max-w-main space-y-3">
+      <PostList title="最新文章" posts={posts} />
+    </section>
   </div>
 </BaseLayout>
-
-<style>
-  .home-bg-wrap {
-    position: fixed;
-    inset: 0;
-    z-index: -20;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .home-bg-layer {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    transition: opacity var(--motion-scene) var(--ease-standard);
-  }
-
-  .home-bg-light {
-    opacity: 1;
-  }
-
-  .home-bg-dark {
-    opacity: 0;
-  }
-
-  :global(.dark) .home-bg-light {
-    opacity: 0;
-  }
-
-  :global(.dark) .home-bg-dark {
-    opacity: 1;
-  }
-
-  .home-bg-slide {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    opacity: 0;
-    animation: bg-rotate 24s var(--ease-standard) infinite;
-    will-change: opacity;
-  }
-
-  .home-bg-1 {
-    background-image: url("/image/BG_View_Sky2.webp");
-    animation-delay: 0s;
-  }
-
-  .home-bg-2 {
-    background-image: url("/image/BG_View_Kivotos.webp");
-    animation-delay: 6s;
-  }
-
-  .home-bg-3 {
-    background-image: url("/image/BG_IslandBeach.webp");
-    animation-delay: 12s;
-  }
-
-  .home-bg-4 {
-    background-image: url("/image/BG_View_Sky.webp");
-    animation-delay: 18s;
-  }
-
-  .home-night-1 {
-    background-image: url("/image/night/BG_CommitteeRoom_Night.webp");
-    animation-delay: 0s;
-  }
-
-  .home-night-2 {
-    background-image: url("/image/night/BG_BuildingRooftop_Night.webp");
-    animation-delay: 6s;
-  }
-
-  .home-night-3 {
-    background-image: url("/image/night/BG_BeachFrontSide_Night.webp");
-    animation-delay: 12s;
-  }
-
-  .home-night-4 {
-    background-image: url("/image/night/BG_Beachside_Night.webp");
-    animation-delay: 18s;
-  }
-
-  .home-bg-gradient {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(130deg, rgba(241, 245, 249, 0.46), rgba(241, 245, 249, 0.34) 44%, rgba(226, 232, 240, 0.5));
-    animation: gradient-flow 8s ease-in-out infinite alternate;
-    transition: opacity var(--motion-scene) var(--ease-standard);
-  }
-
-  :global(.dark) .home-bg-gradient {
-    background: linear-gradient(130deg, rgba(11, 17, 32, 0.7), rgba(11, 17, 32, 0.58) 44%, rgba(15, 23, 42, 0.74));
-  }
-
-  @keyframes bg-rotate {
-    0%,
-    24% {
-      opacity: 1;
-    }
-    29%,
-    95% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes gradient-flow {
-    0% {
-      opacity: 0.76;
-    }
-    100% {
-      opacity: 0.6;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .home-bg-slide {
-      animation: none;
-    }
-
-    .home-bg-slide:first-child {
-      opacity: 1;
-    }
-
-    .home-bg-gradient {
-      animation: none;
-    }
-  }
-</style>
