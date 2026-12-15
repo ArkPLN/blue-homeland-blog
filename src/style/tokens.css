@@ -111,6 +111,7 @@
   --ds-color-inline-code-text: var(--ds-ref-ink);
   --ds-color-usage-code-bg: var(--ds-ref-surface-3);
   --ds-color-avatar-border: var(--ds-ref-white);
+  --ds-color-post-feed-bg: rgba(255, 255, 255, 0.8);
 
   /* 阴影令牌 */
   --ds-shadow-low: 0 2px 6px rgba(45, 76, 114, 0.08);
@@ -214,6 +215,7 @@
   --ds-color-inline-code-bg: #1a3653;
   --ds-color-inline-code-text: #edf7ff;
   --ds-color-usage-code-bg: #1a3653;
+  --ds-color-post-feed-bg: rgba(16, 38, 63, 0.86);
 
   --ds-shadow-low: 0 4px 14px rgba(0, 0, 0, 0.28);
   --ds-shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.38);

@@ -15,6 +15,18 @@ export function formatPostDate(value: Date): string {
   }).format(value);
 }
 
+export function formatPostDateShort(value: Date): string {
+  const parts = new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(value);
+  const year = parts.find((part) => part.type === 'year')?.value ?? '';
+  const month = parts.find((part) => part.type === 'month')?.value ?? '';
+  const day = parts.find((part) => part.type === 'day')?.value ?? '';
+  return `${year}-${month}-${day}`;
+}
+
 export function dateTimestamp(value: Date | string | null): number {
   if (value instanceof Date) return value.getTime();
   if (typeof value === 'string' && value) {

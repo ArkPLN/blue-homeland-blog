@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateTimestamp, formatPostDate } from '../src/lib/post-date';
+import { dateTimestamp, formatPostDate, formatPostDateShort } from '../src/lib/post-date';
 
 describe('formatPostDate', () => {
   it('输出中文年月日时分', () => {
@@ -13,6 +13,18 @@ describe('formatPostDate', () => {
   it('同一 Date 在三处显示一致', () => {
     const date = new Date('2026-05-20T13:12:11+08:00');
     expect(formatPostDate(date)).toBe(formatPostDate(date));
+  });
+});
+
+describe('formatPostDateShort', () => {
+  it('输出 YYYY-MM-DD 短日期', () => {
+    expect(formatPostDateShort(new Date(2026, 0, 2, 3, 4))).toBe('2026-01-02');
+  });
+
+  it('同一 ISO 日期多次格式化一致', () => {
+    const date = new Date('2026-05-20T13:12:11+08:00');
+    expect(formatPostDateShort(date)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(formatPostDateShort(date)).toBe(formatPostDateShort(date));
   });
 });
 

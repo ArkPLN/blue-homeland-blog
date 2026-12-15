@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ArticleView from '../../components/ArticleView.astro';
-import { formatPostDate } from '../../lib/post-date';
+import { formatPostDate, formatPostDateShort } from '../../lib/post-date';
 
 export async function getStaticPaths() {
   const entries = await getCollection('posts');
@@ -23,6 +23,7 @@ const slugUrl = new URL(`/posts/${encodeURIComponent(entry.id)}/`, siteUrl).toSt
 
 const updatedField = data.updated ?? data.date;
 const updatedTime = formatPostDate(updatedField);
+const updatedDateShort = formatPostDateShort(updatedField);
 
 // remarkReadingTime 插件在 Content Collections render() 下可读取到
 const totalWords = remarkPluginFrontmatter.totalWords ?? 0;
@@ -45,10 +46,12 @@ const ogImage = data.cover
   canonical={slugUrl}
   ogImage={ogImage}
   updatedTime={updatedTime}
+  updatedDateShort={updatedDateShort}
   totalWords={totalWords}
   readingMinutes={readingMinutes}
   activeCategory={activeCategory}
   activeTag={activeTag}
+  tags={postTags}
   slug={entry.id}
   headings={headings}
 >

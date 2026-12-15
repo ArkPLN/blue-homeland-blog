@@ -1,5 +1,5 @@
 ---
-import { ChevronDown } from '@lucide/astro';
+import { ArrowLeft, Calendar, ChevronDown, Clock, FileText } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TableOfContents from './TableOfContents.astro';
 import AiSummary from './AiSummary.astro';
@@ -10,10 +10,12 @@ interface Props {
   canonical: string;
   ogImage?: string;
   updatedTime: string;
+  updatedDateShort: string;
   totalWords: number;
   readingMinutes: number;
   activeCategory: string | null;
   activeTag: string | null;
+  tags?: string[];
   slug: string;
   headings: Array<{ depth: number; slug: string; text: string }>;
 }
@@ -24,10 +26,12 @@ const {
   canonical,
   ogImage,
   updatedTime,
+  updatedDateShort,
   totalWords,
   readingMinutes,
   activeCategory,
   activeTag,
+  tags = [],
   slug,
   headings,
 } = Astro.props;
@@ -47,15 +51,44 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
   <div class="mx-auto w-full max-w-main px-4 py-4 md:px-6 lg:px-8">
     <div class="flex gap-8">
       <section class="min-w-0 flex-1">
-        <div>
-          <a href="/" class="ds-text-link inline-flex min-h-8 items-center text-small hover:underline">← 返回首页</a>
-        </div>
-        <h1 class="ds-heading ds-page-title mt-3 text-h1 font-heavy tracking-title sm:text-h1-lg">{titleText}</h1>
-        <div class="mt-4 flex flex-wrap gap-2 text-meta">
-          <span class="ds-meta-chip">更新时间：{updatedTime}</span>
-          <span class="ds-meta-chip">总字数：{totalWords}</span>
-          <span class="ds-meta-chip">预计阅读：{readingMinutes} 分钟</span>
-        </div>
+        <header class="ds-article-header">
+          <div>
+            <a href="/" class="ds-article-header__back">
+              <ArrowLeft size={15} class="ds-article-header__icon" aria-hidden="true" />
+              <span>返回首页</span>
+            </a>
+          </div>
+          <h1 class="ds-article-header__title">{titleText}</h1>
+          <div class="ds-article-header__meta">
+            <time
+              class="ds-article-header__stat"
+              datetime={updatedDateShort}
+              title={`更新时间：${updatedTime}`}
+            >
+              <Calendar size={16} class="ds-article-header__icon" aria-hidden="true" />
+              <span>{updatedDateShort}</span>
+            </time>
+            <span class="ds-article-header__stat">
+              <FileText size={16} class="ds-article-header__icon" aria-hidden="true" />
+              <span>{totalWords} 字</span>
+            </span>
+            <span class="ds-article-header__stat">
+              <Clock size={16} class="ds-article-header__icon" aria-hidden="true" />
+              <span>约 {readingMinutes} 分钟</span>
+            </span>
+            {
+              tags.length > 0 ? (
+                <div class="ds-article-header__tags">
+                  {tags.map((tag) => (
+                    <a href={`/tag/${encodeURIComponent(tag)}`} class="ds-article-header__tag">
+                      {tag}
+                    </a>
+                  ))}
+                </div>
+              ) : null
+            }
+          </div>
+        </header>
         {
           tocItems.length > 0 ? (
             <details class="ds-mobile-toc mt-4 xl:hidden">
