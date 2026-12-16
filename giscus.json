@@ -1,5 +1,9 @@
 {
   "origins": ["https://arkpln.netlify.app"],
-  "originsRegex": ["^http://localhost:[0-9]+$", "^http://127\\.0\\.0\\.1:[0-9]+$"],
+  "originsRegex": [
+    "^https://[a-zA-Z0-9-]+--arkpln\\.netlify\\.app$",
+    "^http://localhost:[0-9]+$",
+    "^http://127\\.0\\.0\\.1:[0-9]+$"
+  ],
   "defaultCommentOrder": "oldest"
 }

@@ -55,4 +55,4 @@
 
 #### Scenario: Allowed origins and comment order configured
 - **WHEN** `giscus.app` 读取仓库根目录的 `giscus.json`
-- **THEN** 仅允许配置的生产域名与本地开发端口（`localhost` / `127.0.0.1`）加载评论，且按约定默认排序展示评论
+- **THEN** 仅允许配置的生产域名、Netlify 预览域名（`*--arkpln.netlify.app`）与本地开发端口（`localhost` / `127.0.0.1`）加载评论，且按约定默认排序展示评论
