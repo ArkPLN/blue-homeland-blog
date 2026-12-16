@@ -3,6 +3,7 @@ import { ArrowLeft, Calendar, ChevronDown, Clock, FileText } from '@lucide/astro
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TableOfContents from './TableOfContents.astro';
 import AiSummary from './AiSummary.astro';
+import GiscusComments from './GiscusComments.astro';
 
 interface Props {
   titleText: string;
@@ -48,6 +49,7 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
   activeCategory={activeCategory}
   activeTag={activeTag}
 >
+  <meta slot="head" name="giscus:backlink" content={canonical} />
   <div class="w-full px-4 py-5 md:px-6 lg:py-6">
     <div class="flex gap-8">
       <section class="min-w-0 flex-1">
@@ -118,6 +120,7 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
         <article class="markdown-content ds-article-body" data-vrt="article-body">
           <slot />
         </article>
+        <GiscusComments slug={slug} />
       </section>
 
       <TableOfContents headings={headings} />

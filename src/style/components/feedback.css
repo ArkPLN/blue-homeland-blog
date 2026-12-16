@@ -85,6 +85,58 @@
     animation: var(--animate-spinner);
   }
 
+  .ds-comments {
+    margin-top: var(--ds-space-8);
+    border-top: 1px solid var(--ds-color-line);
+    padding-top: var(--ds-space-6);
+  }
+
+  .ds-comments__heading {
+    margin: 0 0 var(--ds-space-4);
+    border-left: 3px solid var(--ds-color-action);
+    padding: var(--ds-space-1) 0 var(--ds-space-1) var(--ds-space-4);
+  }
+
+  .ds-comments__kicker {
+    color: var(--ds-color-icon);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-label);
+  }
+
+  .ds-comments__title {
+    color: var(--ds-color-ink);
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .ds-comments__note {
+    margin-top: var(--ds-space-1);
+    color: var(--ds-color-ink-muted);
+    font-size: var(--text-small);
+    line-height: var(--leading-ui);
+  }
+
+  .ds-comments__frame {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .ds-comments__frame giscus-widget {
+    display: block;
+    width: 100%;
+  }
+
+  .ds-comments__frame giscus-widget::part(iframe) {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-control);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ds-spinner {
       animation: none;

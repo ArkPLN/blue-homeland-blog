@@ -1,0 +1,37 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<section class="ds-comments" data-giscus-comments aria-labelledby="comments-title">
+  <div class="ds-comments__heading">
+    <p class="ds-comments__kicker">GITHUB DISCUSSIONS</p>
+    <h2 id="comments-title" class="ds-comments__title">评论区</h2>
+    <p class="ds-comments__note">登录 GitHub 账号后即可在对应 Discussion 下留言或表态。</p>
+  </div>
+  <div class="ds-comments__frame">
+    <giscus-widget
+      id="giscus-comments-widget"
+      repo="ArkPLN/blue-homeland-blog"
+      repoid="R_kgDOUpcYiQ"
+      category="Announcements"
+      categoryid="DIC_kwDOUpcYic4DNliI"
+      mapping="specific"
+      term={slug}
+      strict="0"
+      reactionsenabled="1"
+      emitmetadata="0"
+      inputposition="top"
+      theme="light"
+      lang="zh-CN"
+      loading="lazy"
+    ></giscus-widget>
+  </div>
+</section>
+
+<script>
+  import '../scripts/giscus-init';
+</script>

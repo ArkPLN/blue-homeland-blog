@@ -144,4 +144,48 @@ describe('dist 门（需先 pnpm build）', () => {
       }
     }
   });
+
+  it('giscus 自定义主题 CSS 产物齐全且无未解析变量', () => {
+    const lightCss = fs.readFileSync(path.join(DIST, 'giscus', 'light.css'), 'utf8');
+    const darkCss = fs.readFileSync(path.join(DIST, 'giscus', 'dark.css'), 'utf8');
+
+    expect(lightCss).toContain('--color-canvas-default: #ffffff;');
+    expect(lightCss).toContain('--color-btn-primary-bg: #72daff;');
+    expect(lightCss).not.toContain('var(--ds-');
+
+    expect(darkCss).toContain('--color-canvas-default: #10263f;');
+    expect(darkCss).toContain('--color-accent-fg: #8fe4ff;');
+    expect(darkCss).not.toContain('var(--ds-');
+  });
+
+  it('文章页短链与长链共享相同 giscus term 与 canonical backlink，非文章页无评论区', () => {
+    const slug = 'Nextjs学习笔记';
+    const postMd = matter(fs.readFileSync(path.join(ROOT, 'posts', `${slug}.md`), 'utf8'));
+    const postId = String(postMd.data.id);
+
+    const slugHtml = fs.readFileSync(path.join(DIST, 'posts', slug, 'index.html'), 'utf8');
+    const shortHtml = fs.readFileSync(path.join(DIST, 'post', postId, 'index.html'), 'utf8');
+
+    for (const html of [slugHtml, shortHtml]) {
+      expect(html).toContain('data-giscus-comments');
+      expect(html).toContain('<giscus-widget');
+      expect(html).toContain('mapping="specific"');
+      expect(html).toContain(`term="${slug}"`);
+      expect(html).toContain('loading="lazy"');
+      expect(html).toContain(
+        `<meta name="giscus:backlink" content="https://arkpln.netlify.app/posts/${encodeURIComponent(slug)}/">`,
+      );
+    }
+
+    const nonArticlePages = [
+      path.join(DIST, 'index.html'),
+      path.join(DIST, 'about', 'index.html'),
+      path.join(DIST, 'music', 'index.html'),
+    ];
+    for (const file of nonArticlePages) {
+      const html = fs.readFileSync(file, 'utf8');
+      expect(html).not.toContain('data-giscus-comments');
+      expect(html).not.toContain('<giscus-widget');
+    }
+  });
 });
