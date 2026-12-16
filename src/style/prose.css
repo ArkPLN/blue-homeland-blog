@@ -61,7 +61,7 @@
 }
 
 .markdown-content p {
-  max-width: 40em;
+  max-width: 65em;
   margin: 0.95em 0;
   color: var(--ds-color-ink-secondary);
   line-height: var(--leading-article);
@@ -69,7 +69,7 @@
 
 .markdown-content ul,
 .markdown-content ol {
-  max-width: 40em;
+  max-width: 65em;
   margin: 0.95em 0;
   padding-left: 1.6em;
 }
@@ -103,7 +103,7 @@
 }
 
 .markdown-content blockquote {
-  max-width: 40em;
+  max-width: 65em;
   margin: 1.15em 0;
   padding: 0.85em 1.1em;
   border-left: 3px solid var(--ds-color-action);
